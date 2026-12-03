@@ -1,2 +1,4 @@
 tools/watershed-maps/raw/
 __pycache__/
+tools/diagnostics/node_modules/
+tools/diagnostics/report.md
