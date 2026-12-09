@@ -29,3 +29,7 @@ python3 tools/watershed-maps/build_manifest.py .
 ## Town names and city limits
 
 After building a county, run `python3 tools/watershed-maps/patch_places.py watershed-maps/data <GEOID>`. It replaces town labels and city-limit lines using the Census Bureau 2025 place list: only active incorporated places get city limits, labels add large census-designated communities (25+ sq km), and inactive or dissolved places (like Toonsville or Pinhook, MO) are never shown.
+
+## Paved surface (land cover)
+
+Run `python3 tools/watershed-maps/add_impervious.py watershed-maps/data <GEOID>` after building a county. It adds the National Land Cover Database 2021 impervious-surface layer (percent paved or roofed) to each map file. The viewer uses it for the Paved % button, the built-up breakdown in the side panel, and rain travel speeds.

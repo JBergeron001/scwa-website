@@ -105,6 +105,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em
 .side .kick{font-size:12px;font-weight:700;color:var(--land-deep);text-transform:uppercase;letter-spacing:.05em}
 .side h2{font-size:21px;color:var(--navy)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.land{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.land[hidden]{display:none}
+.land .lh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
+.land .lh b{font-size:17px;color:var(--navy)}
+.land .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef1f4}
+.land .bar i{display:block;height:100%}
+.land ul{list-style:none;margin:7px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;color:var(--ink)}
+.land li{display:flex;align-items:center;gap:5px}.land li s{display:inline-block;width:9px;height:9px;border-radius:2px;text-decoration:none}
+.land .src{font-size:11px;color:var(--ink-soft);margin-top:5px}
 .stat{background:var(--sky);border-radius:10px;padding:8px 10px}
 .stat b{display:block;font-size:17px;color:var(--navy)}
 .stat span{font-size:12px;color:var(--ink-soft)}
@@ -169,6 +178,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em
             <button type="button" data-k="cities" aria-pressed="false">City limits</button>
             <button type="button" data-k="roads" aria-pressed="true">Roads</button>
             <button type="button" data-k="parks" aria-pressed="true">Parks</button>
+            <button type="button" data-k="paved" aria-pressed="false" title="Percent of the ground covered by pavement and roofs (National Land Cover Database 2021)">Paved %</button>
             <button type="button" data-k="places" aria-pressed="true">Places</button>
             <button type="button" data-k="labels" aria-pressed="true">Labels</button>
           </div>
@@ -185,16 +195,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em
       <div><div class="kick" id="sideKick">County</div><h2 id="sideName">-</h2><p class="note" id="sideDesc"></p></div>
       <div class="story" id="story" hidden role="status"><b>Where does my rain go?</b><p id="stext"></p><button type="button" class="follow" id="sfollow" hidden>Follow it to the end of the watershed →</button><button type="button" id="sclose" aria-label="Close">×</button></div>
       <div class="stats" id="stats"></div>
+      <div class="land" id="land" hidden></div>
       <div class="about" id="about"><p id="aboutText"></p><p class="mynote" id="myNote"></p></div>
       <div><div class="kick" id="listHead">Watersheds</div><ul class="list" id="list"></ul></div>
       <ul class="key" aria-label="Map key">
-        <li><i class="ln" style="background:#1a4f9c;height:6px"></i>Major river</li><li><i class="ln" style="background:#13294a"></i>Watershed line</li><li><i class="ln" style="background:#E39A2A"></i>County line</li>
+        <li><i class="ln" style="background:#1a4f9c;height:6px"></i>Major river</li><li><i class="ln" style="background:linear-gradient(90deg,#f3d36b,#ee8a2a,#b3261e);height:8px;width:22px"></i>Paved % (Paved button)</li><li><i class="ln" style="background:#13294a"></i>Watershed line</li><li><i class="ln" style="background:#E39A2A"></i>County line</li>
         <li id="keyInc" hidden><i class="ln" style="background:#d81b7a"></i><span id="keyIncT">City boundary</span></li>
         <li><i class="ln" style="background:#f39a2b;height:6px;width:6px;border-radius:50%"></i>Runoff</li>
         <li><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M6 .8 11.2 9.6H.8z" fill="#178a3c" stroke="#fff" stroke-width=".8"/><rect x="5" y="9.6" width="2" height="3.6" fill="#6b4a2f"/></svg>Park</li>
         <li><i style="background:#e0a400"></i>School</li><li><i style="background:#7b4fa3"></i>College</li><li><i style="background:#d32f2f"></i>Hospital</li><li><i style="background:#f06a1d"></i>Fire station</li><li><i style="background:#2b5fb4"></i>City hall</li>
       </ul>
-      <p class="cred">Data: elevation from the U.S. Geological Survey 3D Elevation Program (via AWS Terrain Tiles); watersheds and subwatersheds from the U.S. Geological Survey Watershed Boundary Dataset; county, city, road and water lines from the U.S. Census Bureau (TIGER/Line 2023); parks, schools and other places &copy; OpenStreetMap contributors. Heights are exaggerated to show the landform. Address search by Esri.</p>
+      <p class="cred">Data: elevation from the U.S. Geological Survey 3D Elevation Program (via AWS Terrain Tiles); watersheds and subwatersheds from the U.S. Geological Survey Watershed Boundary Dataset; county, city, road and water lines from the U.S. Census Bureau (TIGER/Line 2023); parks, schools and other places &copy; OpenStreetMap contributors; paved surface from the National Land Cover Database 2021 (Multi-Resolution Land Characteristics Consortium). Rain travel times are planning estimates using the NRCS TR-55 method for a typical 2-year storm. Heights are exaggerated to show the landform. Address search by Esri.</p>
       <p class="terms">Map design &copy; Mid-America Watershed.Org. Free to view, print and share for education and planning when the Mid-America Watershed.Org logo and credit stay on the map.</p>
     </aside>
   </div>
@@ -214,14 +225,14 @@ const stage=$('stage'), tip=$('tip'), card=$('mapcard');
 const qs=new URLSearchParams(location.search);
 const GEOID=(qs.get('c')||'').replace(/\D/g,'').slice(0,5);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const st={lock:false,rotate:!reduce,flow:!reduce,rain:!reduce,sheds:true,cities:false,roads:true,parks:true,places:true,labels:true,ex:16};
+const st={lock:false,rotate:!reduce,flow:!reduce,rain:!reduce,sheds:true,cities:false,roads:true,parks:true,paved:false,places:true,labels:true,ex:16};
 const sqmi=k=>{const m=k*0.386102;return m<10?m.toFixed(1):Math.round(m).toLocaleString()};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const C=h=>new THREE.Color(h);
 const PAL=['#2C7FB8','#2F7D34','#E39A2A','#7B4FA3','#C2453B','#1F9A8A','#B07A2A','#4F6FB8','#8A9A2C','#C2577F','#3A8F5A','#6B5BD1'],PC=PAL.map(C);
 const land=[C('#eef3c4'),C('#c6e08c'),C('#8cc35d'),C('#56a043'),C('#2f6e2c'),C('#6b5a3e')];
 const WATER=C('#3c9be0'),MAJOR=C('#2a7fcf'),MINOR=C('#6dbbeb'),LINE10=C('#13294a'),LINE12=C('#33466b'),CTY=C('#E39A2A'),HOV=C('#ffffff'),SEL=C('#ffd54f'),CITYLINE=C('#d81b7a');
-const BIGRIVER=C('#1f5fae'),OUTSIDE=C('#e9ecef'),CITYEDGE=C('#c2185b'),CITYTINT=C('#f6c86a'),PARKEDGE=C('#0b4f22'),PARKTINT=C('#5cc251'),RAINTINT=C('#2f8fd8');
+const PAVE1=C('#f3d36b'),PAVE2=C('#ee8a2a'),PAVE3=C('#b3261e'),BIGRIVER=C('#1f5fae'),OUTSIDE=C('#e9ecef'),CITYEDGE=C('#c2185b'),CITYTINT=C('#f6c86a'),PARKEDGE=C('#0b4f22'),PARKTINT=C('#5cc251'),RAINTINT=C('#2f8fd8');
 const ROADS=[null,[C('#fbf7ee'),.68],[C('#b8863a'),.93],[C('#5c4f3e'),.97]];
 const TREE='<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 .8 11.2 9.6H.8z" fill="#178a3c" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/><rect x="5" y="9.6" width="2" height="3.6" fill="#6b4a2f"/></svg>';
 const PIN='<svg viewBox="0 0 22 30" aria-hidden="true"><path d="M11 29s9-10.3 9-17.2A9 9 0 0 0 2 11.8C2 18.7 11 29 11 29z" fill="#b3206f" stroke="#fff" stroke-width="2"/><circle cx="11" cy="11.5" r="3.4" fill="#fff"/></svg>';
@@ -271,7 +282,7 @@ function placeCloud(T){cloud.position.set(T.cx-T.ext*.15,Math.max(14,T.topY+12),
 
 // ------------------------------------------------------------------ terrain builder
 function build(D,kind){
-  const NX=D.nx,NY=D.ny,N=NX*NY,H=new Int16Array(b64(D.h).buffer),P=b64(D.c),S=b64(D.s),CN=D.cn?b64(D.cn):null,RD=D.r?b64(D.r):null;
+  const NX=D.nx,NY=D.ny,N=NX*NY,H=new Int16Array(b64(D.h).buffer),P=b64(D.c),S=b64(D.s),CN=D.cn?b64(D.cn):null,RD=D.r?b64(D.r):null,IMP=D.imp?b64(D.imp):null;
   const cls=k=>P[k]&7,inC=k=>(P[k]>>3)&1,ctyEdge=k=>(P[k]>>4)&1,elev=k=>H[k]/2;
   const isCounty=kind==='county';
   const grpOf=s=>s?COUNTY.sheds[s-1][4]:0;
@@ -346,10 +357,11 @@ function build(D,kind){
     else{e.className='lab '+o.type+(o.type==='road'&&/^I-/.test(o.t)?' i':'');e.textContent=o.t}
     e.style.display='none';stage.appendChild(e);
     return{e,k:Math.round(o.v*(NY-1))*NX+Math.round(o.u*(NX-1)),type:o.type,cat:o.cat}});
-  const T={kind,D,NX,NY,N,pos,cs,group,top,labs,flow,fg,fp,fs,FN,down,inC,cls,key,S,H,RD,hov:0,sel:0,lo,hi,cm:null,ff:FF,
+  const T={kind,D,NX,NY,N,pos,cs,group,top,labs,flow,fg,fp,fs,FN,down,inC,cls,key,S,H,RD,IMP,hov:0,sel:0,lo,hi,cm:null,ff:FF,
     bb:[minx,maxx,minz,maxz],cx:sx/n,cz:sz/n,ext:Math.max(maxx-minx,maxz-minz),
     recolor(){for(let k=0;k<N;k++){tmp.setRGB(base[k*3],base[k*3+1],base[k*3+2]);const c=cls(k),wet=c===1||c===2||c===3;
       const kv=key(k);if(inC(k)&&c!==1&&c!==2){const tc=tintOf(kv);if(tc)tmp.lerp(tc,.18)}
+      if(st.paved&&IMP&&inC(k)&&c!==1){const pv=IMP[k];if(pv>=5)tmp.lerp(pv<20?PAVE1:pv<50?PAVE2:PAVE3,.35+.5*pv/100)}
       if(RD&&inC(k)){const r=RD[k];
         if(st.parks&&c!==1){if((r>>5)&1)tmp.lerp(PARKEDGE,.85);else if((r>>4)&1)tmp.lerp(PARKTINT,.45)}
         if(st.cities&&!wet){if(CEB[k])tmp.copy(CITYEDGE);else if((r>>6)&1)tmp.lerp(CITYTINT,.42)}
@@ -392,7 +404,9 @@ let _dt=null;
 function dropTex(){if(_dt)return _dt;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
   r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return _dt=new THREE.CanvasTexture(c)}
 // 0 = natural (woods, grass, parks, farmland), 1 = built-up (inside city limits with dense streets)
-function urbanIndex(T){if(T.urb)return T.urb;const {NX,NY,N,RD}=T,U=new Float32Array(N);if(!RD)return T.urb=U;
+function urbanIndex(T){if(T.urb)return T.urb;const {NX,NY,N,RD,IMP}=T,U=new Float32Array(N);
+  if(IMP){for(let k=0;k<N;k++)U[k]=Math.min(1,IMP[k]/60);return T.urb=U}  // measured: 60% or more paved counts as fully built-up
+  if(!RD)return T.urb=U;
   const road=new Uint8Array(N);for(let k=0;k<N;k++)road[k]=(RD[k]&3)?1:0;
   for(let i=2;i<NY-2;i++)for(let j=2;j<NX-2;j++){const k=i*NX+j;let r=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)r+=road[k+a*NX+b];
     let u=0.45*((RD[k]>>6)&1)+Math.min(1,r/6)*0.6;if((RD[k]>>4)&1)u*=0.25;U[k]=Math.min(1,u)}
@@ -418,18 +432,22 @@ function startTrace(T,k0){if(k0<0||!T.inC(k0))return;clearTrace();const {to,acc,
   // slope (steeper is faster) and land cover (paved, built-up land is faster; woods, grass and parks are slower):
   // sheet flow for the first 100 ft, shallow concentrated flow over the ground, then creek or storm-sewer flow.
   const U=urbanIndex(T),cm2=T.D.cellkm*1000;
-  const slopeAt=k=>{let a=k,b=k,n=0;for(;n<4&&to[b]>=0&&!out[b];n++)b=to[b];return Math.max(.0005,(T.elevAt(a)-T.elevAt(b))/Math.max(cm2,n*cm2))};
-  const velAt=k=>{const A=acc[k]*cellA,u=U[k],sl=slopeAt(k);let v;
-    if(A<(u>.5?0.06:0.25)&&T.cls(k)!==1)v=((10*(1-u)+20.33*u)*Math.sqrt(sl))*0.3048;        // shallow flow: woods/grass vs paved
-    else{const n=0.05*(1-u)+0.02*u,Rh=Math.min(4,0.35*Math.pow(A,0.33));v=Math.pow(Rh,2/3)*Math.sqrt(sl)/n}  // creek vs concrete channel/storm sewer
-    return Math.max(0.08,Math.min(3.5,v))};
-  const cum=new Float32Array(path.length),pv=new Float32Array(path.length);let sheet=30;
+  // slope over a reach of about 1 km downstream, so filled ponds and flat spots in the elevation data don't stall the water
+  const slopeAt=k=>{let b=k,n=0;const w=Math.max(3,Math.round(1000/cm2));for(;n<w&&to[b]>=0&&!out[b];n++)b=to[b];return Math.max(Math.max(.0002,0.004/Math.sqrt(Math.max(1,acc[k]*cellA))),(T.elevAt(k)-T.elevAt(b))/Math.max(cm2,n*cm2))};
+  // ground slope at a spot (steepest drop to a neighbor), used for sheet and shallow flow
+  const groundSlope=k=>{const i=(k/NX)|0,j=k%NX;let g=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const ii=i+a,jj=j+b;if((!a&&!b)||ii<0||jj<0||ii>=T.NY||jj>=NX)continue;const m=ii*NX+jj;if(!T.inC(m))continue;g=Math.max(g,(T.elevAt(k)-T.elevAt(m))/(cm2*(a&&b?1.414:1)))}return Math.max(.005,Math.max(g,slopeAt(k)))};
+  const isChan=(k,dShallow)=>T.cls(k)===1||acc[k]*cellA>=(U[k]>.5?0.02:0.05)||dShallow>300;
+  const velAt=(k,chan)=>{const A=acc[k]*cellA,u=U[k];let v;
+    if(!chan)v=((16.13*(1-u)+20.33*u)*Math.sqrt(groundSlope(k)))*0.3048;                          // shallow concentrated flow: unpaved vs paved (TR-55)
+    else{const n=0.04*(1-u)+0.018*u,Rh=Math.min(4,Math.max(.15,0.35*Math.pow(A,0.33)));v=Math.pow(Rh,2/3)*Math.sqrt(slopeAt(k))/n} // natural creek vs concrete channel / storm sewer
+    return Math.max(0.15,Math.min(4,v))};
+  const cum=new Float32Array(path.length),pv=new Float32Array(path.length);let sheet=30,dSh=0;
   for(let q=1;q<path.length;q++){const a=path[q-1],c=path[q],dg=((a%NX)!==(c%NX))&&(((a/NX)|0)!==((c/NX)|0));
-    let L=cm2*(dg?1.414:1),t=0;const u=U[a],sl=slopeAt(a);
-    if(sheet>0){const Ls=Math.min(sheet,L),nS=0.3*(1-u)+0.011*u;t+=0.007*Math.pow(nS*Ls*3.281,0.8)/(Math.sqrt(3.5)*Math.pow(sl,0.4));sheet-=Ls;L-=Ls}
-    const v=velAt(c);pv[q]=v;const chan=acc[c]*cellA>=0.25;if(L>0)t+=L*(chan?1.2:1)/v/3600;cum[q]=cum[q-1]+t}
+    let L=cm2*(dg?1.414:1),t=0;const u=U[a];
+    if(sheet>0){const Ls=Math.min(sheet,L),nS=0.24*(1-u)+0.011*u;t+=0.007*Math.pow(nS*Ls*3.281,0.8)/(Math.sqrt(3.6)*Math.pow(groundSlope(a),0.4));sheet-=Ls;L-=Ls}
+    const chan=isChan(c,dSh);if(!chan)dSh+=L;const v=velAt(c,chan);pv[q]=v;if(L>0)t+=L*(chan?1.15:1)/v/3600;cum[q]=cum[q-1]+t}
   pv[0]=pv[1]||.5;
-  const vs=[...pv].sort((x,y)=>x-y),vRef=vs[vs.length>>1]||.5,vmemo=new Map(),vfac=k=>{let f=vmemo.get(k);if(f===undefined){f=Math.max(.25,Math.min(3,velAt(k)/vRef));vmemo.set(k,f)}return f};
+  const vs=[...pv].sort((x,y)=>x-y),vRef=vs[vs.length>>1]||.5,vmemo=new Map(),vfac=k=>{let f=vmemo.get(k);if(f===undefined){f=Math.max(.25,Math.min(3,velAt(k,isChan(k,0))/vRef));vmemo.set(k,f)}return f};
   const steps=path.length,spd=Math.max(30,steps/7);
   trace={T,pts,arr,parts,to,out,trail,total:tg.index?tg.index.count:0,path,cum,vfac,speed:spd,t0:performance.now(),dur:steps/spd+2.5};
   const fmtT=h=>{const m=Math.round(h*60);if(m<1)return'less than a minute';if(m<60)return`about ${m} minute${m===1?'':'s'}`;const hh=Math.floor(m/60),mm=m%60;
@@ -449,7 +467,8 @@ function startTrace(T,k0){if(k0<0||!T.inC(k0))return;clearTrace();const {to,acc,
   if(T.kind==='county'){const gi=T.key(k0);if(gi&&out[last]){s+=' It leaves the county here and keeps going downstream.';const D=T.D,[w0,e0,s0,n0]=D.bb,ii=(k0/T.NX)|0,jj=k0%T.NX;
       follow={code:COUNTY.groups[gi-1][0],lon:w0+(jj+.5)*(e0-w0)/T.NX,lat:n0-(ii+.5)*(n0-s0)/T.NY}}}
   else{const g=COUNTY.groups[view.id-1];s+=` It keeps going until it leaves the ${g?g[1]+' watershed':'watershed'} at its outlet, the end of the watershed.`}
-  s+=` Travel time from this spot to ${T.kind==='county'?'where it leaves the map':'the watershed outlet'}: ${fmtT(TT)}, estimated for a typical 2-year storm. The clock on the map counts it as the water moves: faster on steep and paved, built-up ground, slower on flat ground, woods, grass and parks.`;
+  s+=` Travel time from this spot to ${T.kind==='county'?'where it leaves the map':'the watershed outlet'}: ${fmtT(TT)}, estimated for a typical 2-year storm. The clock on the map counts it as the water moves: faster on steep and paved ground, slower on flat ground, woods, fields and lawns.`;
+  if(T.IMP){let pa=0;for(const c of cells)pa+=T.IMP[c];pa=Math.round(pa/cells.length);s+=` The land draining to this spot is about ${pa}% paved or roofed${pa>=40?', so water runs off it fast':pa<10?', mostly natural ground, so water moves more slowly':''}.`}
   s+=` The blue-tinted patch is the land that drains to the same spot, about ${acres.toLocaleString()} acres.`;
   if(shed)s+=` You are in the ${shed[1]} subwatershed.`;
   $('stext').textContent=s;$('story').hidden=false;
@@ -508,6 +527,19 @@ function placeTip(cx,cy,name,sub){const r=stage.getBoundingClientRect();tip.inne
 function showMkTip(e){const r=e.getBoundingClientRect();placeTip(r.left+r.width/2,r.top,e.dataset.name,e.dataset.cat)}
 
 // ------------------------------------------------------------------ views, picker and side panel
+// How built-up an area is, from the National Land Cover Database 2021 impervious-surface layer.
+// Classes follow the Land Cover Database's development levels (percent of ground paved or roofed).
+const LANDCLS=[['Natural or farmland (under 5% paved)','#6fae5a'],['Lightly developed (5-19%)','#f3d36b'],['Low-density developed (20-49%)','#ee8a2a'],['Medium-density developed (50-79%)','#c8501f'],['High-density developed (80%+)','#8e1b14']];
+function landStats(T){if(T.lst)return T.lst;const m=new Map();if(!T.IMP)return T.lst=m;
+  const add=(id,v)=>{let o=m.get(id);if(!o){o={n:0,sum:0,c:[0,0,0,0,0]};m.set(id,o)}o.n++;o.sum+=v;o.c[v<5?0:v<20?1:v<50?2:v<80?3:4]++};
+  for(let k=0;k<T.N;k++){if(!T.inC(k)||T.cls(k)===1)continue;const v=T.IMP[k];add('all',v);const id=T.key(k);if(id)add(id,v);if(T.kind!=='county'&&T.S[k])add('s'+T.S[k],v)}
+  return T.lst=m}
+function pavedPct(T,id){const o=T&&landStats(T).get(id);return o&&o.n?Math.round(o.sum/o.n):null}
+function showLand(T,id,label){const el=$('land'),o=T&&landStats(T).get(id);if(!o||!o.n){el.hidden=true;return}
+  const pc=o.c.map(x=>x/o.n*100);
+  el.innerHTML=`<div class="lh"><span>${label}</span><b>${Math.round(o.sum/o.n)}% paved</b></div><div class="bar">${pc.map((p,i)=>p>0?`<i style="width:${p}%;background:${LANDCLS[i][1]}" title="${LANDCLS[i][0]}: ${Math.round(p)}%"></i>`:'').join('')}</div>
+    <ul>${LANDCLS.map((c,i)=>`<li><s style="background:${c[1]}"></s>${c[0].replace(/ \(.*/,'')} <b>${pc[i]<1&&pc[i]>0?'<1':Math.round(pc[i])}%</b></li>`).join('')}</ul>
+    <div class="src">Share of the land by how much of it is paved or roofed (National Land Cover Database 2021). Paved ground sends rain off faster.</div>`;el.hidden=false}
 function stat(v,l){return `<div class="stat"><b>${v}</b><span>${l}</span></div>`}
 function setList(items,onClick){const ul=$('list');ul.innerHTML='';items.forEach(it=>{const li=document.createElement('li'),b=document.createElement('button');
   b.innerHTML=`<span class="sw" style="background:${it.color}"></span><span></span><span class="ar">${it.right}</span>`;b.children[1].textContent=it.name;b.dataset.v=it.v;
@@ -525,11 +557,13 @@ function showCountyPanel(){const D=COUNTY,inc=incNames(),NS=D.sheds.filter(r=>r[
   const big=D.groups.slice(0,3).map(g=>g[1]),cities=(D.cities||[]).slice(0,4).map(c=>c[0]);
   setAbout(`Every drop of rain that falls on ${areaName()} ends up in one of ${D.groups.length} watersheds. The largest are ${joinList(big)}. Land ranges from ${D.elo.toLocaleString()} to ${D.ehi.toLocaleString()} feet above sea level${cities.length?`, and communities include ${joinList(cities)}`:''}. Each dark line on the map is a watershed divide, the high ground where rain starts flowing toward a different stream.${inc.length?` The pink line marks the ${joinList(inc)} boundary.`:''}`,'county');
   $('listHead').textContent='Watersheds';
-  setList(D.groups.map((g,i)=>({v:i+1,name:g[1],right:sqmi(g[2])+' sq mi',color:PAL[i%PAL.length],code:g[0]})),it=>openShed(it.code));
+  showLand(countyT,'all','How built-up the county is');
+  setList(D.groups.map((g,i)=>{const pp=pavedPct(countyT,i+1);return{v:i+1,name:g[1],right:sqmi(g[2])+' sq mi'+(pp!=null?' · '+pp+'% paved':''),color:PAL[i%PAL.length],code:g[0]}}),it=>openShed(it.code));
   $('capName').textContent=D.name+(inc.length?' and '+inc.join(' and '):'');$('capSub').textContent=`${D.state} · ${D.groups.length} watersheds · ${NS} subwatersheds`;
   $('crumb').textContent=`${D.name}, ${D.state}`;$('back').hidden=true;$('shed').value='c'}
 function showGroupPreview(gi){const g=COUNTY.groups[gi-1];$('sideKick').textContent='Watershed (locked view)';$('sideName').textContent=g[1];
   $('sideDesc').textContent=`${sqmi(g[2])} sq mi in the county (${sqmi(g[4])} sq mi in all) · ${g[3].length} subwatersheds. Turn off Lock view and click to open the whole watershed.`;
+  showLand(countyT,gi,'How built-up this watershed is (county part)');
   document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('on',+b.dataset.v===gi))}
 function showShedPanel(gi){const D=COUNTY,g=D.groups[gi-1],sub=g[3];
   $('sideKick').textContent='Watershed';$('sideName').textContent=g[1];
@@ -539,7 +573,8 @@ function showShedPanel(gi){const D=COUNTY,g=D.groups[gi-1],sub=g[3];
   const streams=topNames(shedT,4),cities=(shedT.D.cities||[]).slice(0,5).map(c=>c[0]);
   setAbout(`The ${g[1]} watershed covers ${sqmi(g[4])} square miles in all, ${sqmi(g[2])} of them in ${areaName()}, and is split into ${sub.length} subwatershed${sub.length>1?'s':''}.${streams.length?` Its main streams include ${joinList(streams)}.`:''}${cities.length?` It takes in parts of ${joinList(cities)}.`:''} Click anywhere on the land to follow the rain from that spot all the way to the end of the watershed.`,g[0]);
   $('listHead').textContent='Subwatersheds';
-  setList(sub.map((s,i)=>({v:s,name:D.sheds[s-1][1],right:sqmi(D.sheds[s-1][5]||D.sheds[s-1][2])+' sq mi'+(D.sheds[s-1][2]?'':' · outside county'),color:PAL[i%PAL.length]})),it=>selectSub(it.v));
+  showLand(shedT,'all','How built-up the whole watershed is');
+  setList(sub.map((s,i)=>{const pp=pavedPct(shedT,'s'+s);return{v:s,name:D.sheds[s-1][1],right:sqmi(D.sheds[s-1][5]||D.sheds[s-1][2])+' sq mi'+(pp!=null?' · '+pp+'% paved':'')+(D.sheds[s-1][2]?'':' · outside county'),color:PAL[i%PAL.length]}}),it=>selectSub(it.v));
   $('capName').textContent=g[1]+' watershed';$('capSub').textContent=`${areaName()}, ${D.state} · ${sub.length} subwatersheds`;
   $('crumb').textContent=`${D.name}, ${D.state} / ${g[1]}`;$('back').hidden=false;$('backName').textContent='Whole county';$('shed').value='g'+gi}
 function selectSub(v,opt={}){if(!shedT)return;if(!opt.keepTrace)clearTrace();shedT.sel=(shedT.sel===v&&!opt.keepTrace&&!opt.force)?0:v;shedT.recolor();
@@ -547,7 +582,9 @@ function selectSub(v,opt={}){if(!shedT)return;if(!opt.keepTrace)clearTrace();she
   if(shedT.sel){const s=COUNTY.sheds[v-1],full=s[5]||s[2],inC=s[2]?(s[3]<.97?`${Math.round(s[3]*100)}% in the county`:'all in the county'):'outside the county';
     $('capName').textContent=s[1];$('capSub').textContent=`Subwatershed ${s[0]} · ${sqmi(full)} sq mi · ${inC}`;
     $('sideKick').textContent='Subwatershed';$('sideName').textContent=s[1];$('sideDesc').textContent=`Subwatershed ${s[0]} (a 12-digit hydrologic unit), part of the ${COUNTY.groups[s[4]-1][1]} watershed.`;
-    $('aboutText').textContent=`${s[1]} covers ${sqmi(full)} square miles (${inC}). Click on the land to follow rain from any spot all the way to the end of the watershed.`;
+    const pp=pavedPct(shedT,'s'+v);
+    $('aboutText').textContent=`${s[1]} covers ${sqmi(full)} square miles (${inC})${pp!=null?` and is about ${pp}% paved or roofed`:''}. Click on the land to follow rain from any spot all the way to the end of the watershed.`;
+    showLand(shedT,'s'+v,'How built-up this subwatershed is');
     $('myNote').textContent=(NOTES[s[0]]&&NOTES[s[0]].note)||'';$('shed').value='s'+v}
   else{showShedPanel(view.id)}updateUrl()}
 function fillPicker(){const sel=$('shed');sel.innerHTML='<option value="c">Whole county</option>';
@@ -582,7 +619,7 @@ function setToggle(k,on){st[k]=on;const b=document.querySelector(`#tg button[dat
   if(k==='rotate')ctl.autoRotate=on;
   if(k==='flow')[countyT,shedT].forEach(T=>T&&(T.flow.visible=on));
   if(k==='rain'){rain.visible=on;cloud.visible=on}
-  if(['sheds','cities','roads','parks'].includes(k))[countyT,shedT].forEach(T=>T&&T.recolor());
+  if(['sheds','cities','roads','parks','paved'].includes(k))[countyT,shedT].forEach(T=>T&&T.recolor());
   if(k==='lock'&&!on&&view.kind==='county'&&countyT){clearTrace();countyT.sel=0;countyT.recolor();showCountyPanel()}}
 document.querySelectorAll('#tg button').forEach(b=>b.onclick=()=>setToggle(b.dataset.k,b.getAttribute('aria-pressed')!=='true'));
 $('ex').oninput=e=>{st.ex=+e.target.value;$('exv').textContent=st.ex+'×';[countyT,shedT].forEach(T=>T&&T.applyEx(st.ex));if(cur)placeCloud(cur)};
@@ -683,7 +720,7 @@ function composeSync(){
   drawLogo3D(g,36,fy+22,106);
   g.textAlign='left';g.fillStyle='#173B6B';g.font='700 32px "Public Sans",sans-serif';g.fillText('Free 3D Watershed Map Library · midamericawatershed.org',166,fy+64);
   g.fillStyle='#54637C';g.font='400 21px "Public Sans",sans-serif';
-  g.fillText('Elevation: USGS 3D Elevation Program (AWS Terrain Tiles). Watersheds: USGS Watershed Boundary Dataset. County, city, road, water lines: U.S. Census Bureau TIGER/Line 2023. Places: © OpenStreetMap contributors.',166,fy+100,Wd-200);
+  g.fillText('Elevation: USGS 3D Elevation Program (AWS Terrain Tiles). Watersheds: USGS Watershed Boundary Dataset. County, city, road, water lines: U.S. Census Bureau TIGER/Line 2023. Places: © OpenStreetMap contributors. Paved surface: NLCD 2021.',166,fy+100,Wd-200);
   g.fillText('Heights exaggerated. Map design © Mid-America Watershed.Org. Share freely with this logo and credit intact. Generated '+new Date().toLocaleDateString()+'.',166,fy+130,Wd-200);
   return c}
 function fileBase(){return ('mawa-'+$('capName').textContent).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
