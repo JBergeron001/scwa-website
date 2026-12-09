@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mid-America Watershed.Org — Green Infrastructure Certifications</title>
+<meta name="description" content="Professional Green Infrastructure certifications for stormwater, landscape, engineering, planning, and environmental professionals. Four self-paced certifications from Mid-America Watershed.Org.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-dark: #085041;
+    --green-mid: #0d6b56;
+    --green-light: #e1f5ee;
+    --gold: #c9a84c;
+    --gold-light: #faf3e0;
+    --text: #1a1a18;
+    --text-muted: #5a5a55;
+    --border: #d4d4c8;
+    --white: #fafaf7;
+    --bg: #f4f4ef;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--white); color: var(--text); }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 200;
+    background: var(--green-dark);
+    padding: 0 2rem; height: 68px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+  .nav-logo-mark { width: 40px; height: 40px; background: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--green-dark); font-weight: 700; flex-shrink: 0; }
+  .nav-logo-text { font-family: 'DM Serif Display', serif; font-size: 1rem; color: rgba(255,255,255,0.95); line-height: 1.25; }
+  .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+  .nav-link { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.88rem; padding: 0.4rem 0.85rem; border-radius: 6px; transition: color 0.2s, background 0.2s; }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-cta { background: var(--gold); color: var(--green-dark); font-weight: 600; font-size: 0.88rem; padding: 0.5rem 1.25rem; border-radius: 8px; text-decoration: none; transition: background 0.2s; margin-left: 0.5rem; }
+  .nav-cta:hover { background: #b8962a; }
+  .nav-res { position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:.5rem; color:#063d32; font-weight:800; font-size:1.02rem; padding:0.6rem 1.25rem; margin:0 .5rem;
+    border:2px solid #f7e08d; border-radius:999px; text-decoration:none; background:linear-gradient(135deg,#f7e08d 0%,#e0b23c 45%,#c79a2b 100%);
+    box-shadow:0 2px 10px rgba(224,178,60,.55),0 0 0 0 rgba(247,224,141,.6); animation:navResPulse 2.6s ease-in-out infinite; transition:transform .12s, filter .2s; }
+  .nav-res::after { content:""; position:absolute; top:0; bottom:0; left:0; width:40%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent); animation:navResSheen 3.6s ease-in-out infinite; pointer-events:none; }
+  .nav-res:hover { transform:translateY(-1px) scale(1.04); filter:brightness(1.06); }
+  .nav-res svg { width:18px; height:18px; }
+  .nav-res-new { font-size:.68rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; background:#063d32; color:#f7e08d; padding:.14rem .45rem; border-radius:999px; }
+  .nav-res-mobile { display:none; }
+  @keyframes navResPulse { 0%,100% { box-shadow:0 2px 10px rgba(224,178,60,.55),0 0 0 0 rgba(247,224,141,0); } 50% { box-shadow:0 2px 14px rgba(224,178,60,.8),0 0 0 7px rgba(247,224,141,.25); } }
+  @keyframes navResSheen { 0% { transform:translateX(-140%) skewX(-20deg); } 55%,100% { transform:translateX(320%) skewX(-20deg); } }
+  .btn-res { position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:.55rem; font-family:'DM Sans',sans-serif; font-weight:800; font-size:1.08rem; color:#f7e08d;
+    padding:.85rem 1.9rem; border-radius:10px; text-decoration:none; border:2px solid #e0b23c; background:rgba(224,178,60,.16);
+    box-shadow:0 0 0 0 rgba(247,224,141,.5); animation:navResPulse 2.6s ease-in-out infinite; transition:background .2s, color .2s, transform .1s; }
+  .btn-res:hover { background:#e0b23c; color:#063d32; transform:translateY(-1px); }
+  .btn-res small { font-size:.7rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; background:#e0b23c; color:#063d32; padding:.14rem .5rem; border-radius:999px; }
+  .btn-res:hover small { background:#063d32; color:#f7e08d; }
+  @media (max-width: 768px) { .nav-res-mobile { display:inline-flex; font-size:.85rem; padding:.4rem .8rem; margin:0; } }
+  @media (prefers-reduced-motion: reduce) { .nav-res, .btn-res { animation:none; } .nav-res::after { display:none; } }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--green-dark);
+    padding: 6rem 2rem 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(13,107,86,0.3) 0%, transparent 50%);
+  }
+  .hero-inner { position: relative; z-index: 2; max-width: 820px; margin: 0 auto; }
+  .hero-eyebrow { display: inline-block; background: rgba(201,168,76,0.2); color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1.5rem; border: 1px solid rgba(201,168,76,0.3); }
+  .hero-title { font-family: 'DM Serif Display', serif; font-size: clamp(2.4rem, 5vw, 3.8rem); color: #fff; line-height: 1.1; margin-bottom: 1.5rem; }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-desc { font-size: 1.1rem; color: rgba(255,255,255,0.7); line-height: 1.75; max-width: 640px; margin: 0 auto 2.5rem; }
+  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3.5rem; }
+  .btn-primary { background: var(--gold); color: var(--green-dark); font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 1rem; padding: 0.85rem 2rem; border-radius: 10px; text-decoration: none; transition: background 0.2s, transform 0.1s; }
+  .btn-primary:hover { background: #b8962a; transform: translateY(-1px); }
+  .btn-secondary { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9); font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 1rem; padding: 0.85rem 2rem; border-radius: 10px; text-decoration: none; border: 1px solid rgba(255,255,255,0.2); transition: background 0.2s; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.18); }
+
+  /* HERO STATS */
+  .hero-stats { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 2.2rem; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.5); margin-top: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ── WHAT IS GI ── */
+  .gi-section { background: var(--white); padding: 5rem 2rem; }
+  .gi-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .gi-text .section-eyebrow { font-size: 0.75rem; font-weight: 600; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .gi-text h2 { font-family: 'DM Serif Display', serif; font-size: 2.2rem; line-height: 1.2; margin-bottom: 1.25rem; }
+  .gi-text p { font-size: 0.97rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 1rem; }
+  .gi-text p strong { color: var(--text); }
+
+  /* CAREERS HOVER WIDGET */
+  .careers-trigger {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--green-light); color: var(--green-dark);
+    border: 1.5px solid rgba(8,80,65,0.2);
+    padding: 0.6rem 1.1rem; border-radius: 8px;
+    font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; margin-top: 0.75rem;
+    position: relative; user-select: none;
+    transition: background 0.2s;
+  }
+  .careers-trigger:hover { background: #c8ecdf; }
+  .careers-trigger .ct-icon { font-size: 1rem; }
+  .careers-trigger .ct-arrow { font-size: 0.7rem; transition: transform 0.2s; }
+  .careers-trigger.open .ct-arrow { transform: rotate(180deg); }
+
+  .careers-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 580px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    z-index: 100;
+    padding: 1.5rem;
+  }
+  .careers-panel.open { display: block; }
+  .cp-title { font-family: 'DM Serif Display', serif; font-size: 1.1rem; margin-bottom: 0.25rem; }
+  .cp-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5; }
+  .cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .cp-category { }
+  .cp-cat-title { font-size: 0.72rem; font-weight: 600; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.4rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+  .cp-cat-items { list-style: none; display: flex; flex-direction: column; gap: 0.2rem; }
+  .cp-cat-items li { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: flex-start; gap: 0.4rem; line-height: 1.4; }
+  .cp-cat-items li::before { content: '·'; color: var(--gold); font-weight: 700; flex-shrink: 0; margin-top: 0.05rem; }
+  .cp-footer { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--text-muted); font-style: italic; }
+
+  /* GI PILLARS */
+  .gi-pillars { display: flex; flex-direction: column; gap: 1rem; }
+  .gi-pillar { background: var(--bg); border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; gap: 1rem; align-items: flex-start; }
+  .pillar-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .pillar-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .pillar-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* ── CERTIFICATIONS ── */
+  .certs-section { background: var(--bg); padding: 5rem 2rem; }
+  .section-header { text-align: center; max-width: 640px; margin: 0 auto 3rem; }
+  .section-eyebrow { font-size: 0.75rem; font-weight: 600; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 2.2rem; line-height: 1.2; margin-bottom: 0.75rem; }
+  .section-desc { font-size: 0.97rem; color: var(--text-muted); line-height: 1.7; }
+
+  .certs-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+
+  .cert-card { background: #fff; border-radius: 16px; border: 1.5px solid var(--border); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; }
+  .cert-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.08); transform: translateY(-3px); }
+  .cert-card.cert-4 { 
+    grid-column: 1 / -1; 
+    border: 3px solid var(--gold); 
+    background: #fff;
+    box-shadow: 0 8px 32px rgba(201,168,76,0.2);
+  }
+  .cert-card.cert-4 .cert-card-header {
+    background: var(--green-dark);
+    border-bottom: 3px solid var(--gold);
+  }
+  .cert-card.cert-4 .cert-card-header .cert-title { color: #fff; }
+  .cert-card.cert-4 .cert-card-header .cert-price { color: var(--gold); }
+  .cert-4-crown { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+  .cert-4-tag { display: inline-block; background: var(--gold); color: var(--green-dark); font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 99px; margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .cert-card.cert-4 .cert-card-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+  .cert-4-left { }
+  .cert-4-right { }
+  @media (max-width: 768px) { .cert-card.cert-4 .cert-card-body { grid-template-columns: 1fr; } }
+
+  .cert-card-header { padding: 1.5rem 1.75rem 1.25rem; border-bottom: 1px solid var(--border); }
+  .cert-number { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.6rem; padding: 0.2rem 0.6rem; border-radius: 99px; }
+  .cn-1, .cn-2, .cn-3 { background: var(--green-light); color: var(--green-dark); }
+  .cn-4 { background: var(--gold-light); color: #7a5c10; }
+  .cert-title { font-family: 'DM Serif Display', serif; font-size: 1.3rem; line-height: 1.25; margin-bottom: 0.5rem; }
+  /* Credential "product" mark — the acronym is the brand, the full name sits under it */
+  .cred-mark { display: inline-block; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.9rem; letter-spacing: 0.06em; line-height: 1; color: var(--green-dark); border: 2px solid currentColor; border-radius: 10px; padding: 0.35rem 0.7rem 0.3rem; margin-bottom: 0.65rem; }
+  .cert-card.cert-4 .cred-mark { color: var(--gold); }
+  .cred-mark-sm { display: inline-block; font-weight: 700; letter-spacing: 0.06em; font-size: 1.05rem; color: var(--gold); border: 1.5px solid var(--gold); border-radius: 7px; padding: 0.15rem 0.5rem; margin-bottom: 0.45rem; }
+  .ce-chip { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; color: var(--green-dark); background: var(--green-light); border-radius: 99px; padding: 0.25rem 0.7rem; margin-top: 0.6rem; }
+  .cert-card.cert-4 .ce-chip { background: rgba(201,168,76,0.18); color: var(--gold); }
+  .ce-section { background: #fafaf7; padding: 4.5rem 2rem; }
+  .ce-inner { max-width: 1000px; margin: 0 auto; }
+  .ce-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .ce-card { background: #fff; border: 1.5px solid #d4d4c8; border-radius: 12px; padding: 1.25rem; }
+  .ce-card-k { font-weight: 700; color: var(--green-dark); font-size: 1.05rem; margin-bottom: 0.3rem; }
+  .ce-card-d { font-size: 0.86rem; color: #5a5a55; line-height: 1.6; }
+  .ce-note { font-size: 0.8rem; color: #5a5a55; margin-top: 1.25rem; line-height: 1.6; }
+  .cert-price { font-size: 1.5rem; font-weight: 600; color: var(--green-dark); }
+  .cert-card.cert-4 .cert-price { color: #7a5c10; }
+
+  .cert-card-body { padding: 1.25rem 1.75rem 1.5rem; }
+  .cert-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 1.25rem; }
+  .cert-modules { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.5rem; }
+  .cert-module-item { display: flex; align-items: center; gap: 0.6rem; font-size: 0.82rem; color: var(--text-muted); }
+  .cert-module-item::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+  .cert-enroll-btn { display: block; text-align: center; padding: 0.75rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.95rem; text-decoration: none; transition: background 0.2s; }
+  .btn-enroll-green { background: var(--green-dark); color: #fff; }
+  .btn-enroll-green:hover { background: var(--green-mid); }
+  .btn-enroll-gold { background: var(--gold); color: var(--green-dark); font-weight: 600; }
+  .btn-enroll-gold:hover { background: #b8962a; }
+  .cert-prereq { font-size: 0.78rem; color: var(--text-muted); text-align: center; margin-top: 0.5rem; font-style: italic; }
+
+  /* PACKAGE BANNER */
+  .package-section { background: var(--green-dark); padding: 3.5rem 2rem; }
+  .package-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+  .pkg-text .pkg-tag { display: inline-block; background: var(--gold); color: var(--green-dark); font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 99px; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .pkg-text h3 { font-family: 'DM Serif Display', serif; font-size: 1.7rem; color: #fff; margin-bottom: 0.75rem; }
+  .pkg-text p { color: rgba(255,255,255,0.65); font-size: 0.92rem; line-height: 1.7; max-width: 520px; }
+  .pkg-right { text-align: right; flex-shrink: 0; }
+  .pkg-was { font-size: 0.85rem; color: rgba(255,255,255,0.4); text-decoration: line-through; margin-bottom: 0.25rem; }
+  .pkg-price { font-family: 'DM Serif Display', serif; font-size: 3rem; color: var(--gold); line-height: 1; }
+  .pkg-save { font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-bottom: 1rem; }
+  .pkg-btn { display: inline-block; background: var(--gold); color: var(--green-dark); font-family: 'DM Sans', sans-serif; font-weight: 600; padding: 0.75rem 2rem; border-radius: 10px; text-decoration: none; }
+  .pkg-btn:hover { background: #b8962a; }
+
+  /* ── WHY CERTIFY ── */
+  .why-section { background: var(--white); padding: 5rem 2rem; }
+  .why-inner { max-width: 1100px; margin: 0 auto; }
+  .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .why-card { background: var(--bg); border-radius: 14px; padding: 1.75rem; }
+  .why-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .why-title { font-family: 'DM Serif Display', serif; font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .why-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { background: var(--bg); padding: 5rem 2rem; }
+  .how-steps { max-width: 900px; margin: 3rem auto 0; display: flex; flex-direction: column; gap: 0; }
+  .how-step { display: flex; gap: 2rem; align-items: flex-start; padding: 1.5rem 0; border-bottom: 1px solid var(--border); }
+  .how-step:last-child { border-bottom: none; }
+  .step-num { width: 44px; height: 44px; border-radius: 50%; background: var(--green-dark); color: #fff; font-family: 'DM Serif Display', serif; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.3rem; }
+  .step-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ── CTA ── */
+  .cta-section { background: var(--green-dark); padding: 5rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  .cta-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(201,168,76,0.15) 0%, transparent 60%); }
+  .cta-inner { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
+  .cta-title { font-family: 'DM Serif Display', serif; font-size: 2.5rem; color: #fff; margin-bottom: 1rem; }
+  .cta-desc { color: rgba(255,255,255,0.65); font-size: 1rem; line-height: 1.7; margin-bottom: 2rem; }
+
+  /* ── FOOTER ── */
+  footer { background: #111110; padding: 2.5rem 2rem; }
+  .footer-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .footer-logo { font-family: 'DM Serif Display', serif; font-size: 0.95rem; color: rgba(255,255,255,0.6); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-link { color: rgba(255,255,255,0.4); font-size: 0.82rem; text-decoration: none; }
+  .footer-link:hover { color: rgba(255,255,255,0.7); }
+  .footer-copy { color: rgba(255,255,255,0.3); font-size: 0.78rem; width: 100%; margin-top: 0.5rem; }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .gi-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .certs-grid { grid-template-columns: 1fr; }
+    .cert-card.cert-4 { grid-column: 1; }
+    .why-grid { grid-template-columns: 1fr; }
+    .package-inner { flex-direction: column; }
+    .pkg-right { text-align: left; }
+    .careers-panel { width: calc(100vw - 3rem); }
+  }
+  /* ── "You already manage GI" (BMP bridge) ── */
+  .bmp-section { background: #fff; padding: 4.5rem 2rem; border-bottom: 1px solid var(--border); }
+  .bmp-inner { max-width: 1100px; margin: 0 auto; }
+  .bmp-lead { max-width: 820px; margin: 0 auto 2rem; text-align: center; }
+  .bmp-lead p { color: var(--text-muted); font-size: 1.05rem; line-height: 1.75; margin-top: 0.9rem; }
+  .bmp-equation { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin: 0 auto 2.25rem; }
+  .bmp-term { background: var(--green-light); border-radius: 12px; padding: 0.7rem 1rem; text-align: center; min-width: 150px; }
+  .bmp-term b { display: block; font-size: 1.15rem; color: var(--green-dark); letter-spacing: 0.03em; }
+  .bmp-term span { font-size: 0.78rem; color: var(--text-muted); }
+  .bmp-eq { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+  .bmp-sub { font-family: 'DM Serif Display', serif; font-size: 1.35rem; color: var(--text); margin: 0 0 1rem; text-align: center; }
+  .bmp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 2.75rem; }
+  @media (max-width: 900px) { .bmp-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .bmp-equation { flex-direction: column; } .bmp-eq { line-height: 1; } .bmp-term { min-width: 230px; } .bmp-chip { font-size: 0.82rem; } }
+  .bmp-chip { border: 1.5px solid var(--border); border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.88rem; line-height: 1.4; background: #fafaf7; }
+  .bmp-chip b { color: var(--green-dark); display: block; font-size: 0.92rem; }
+  .bmp-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .bmp-role { border: 1.5px solid var(--border); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem; background: #fff; }
+  .bmp-role-who { font-weight: 700; color: var(--text); font-size: 1rem; }
+  .bmp-role-q { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; flex: 1; }
+  .bmp-role-fit { font-size: 0.82rem; color: var(--green-dark); font-weight: 600; border-top: 1px solid var(--border); padding-top: 0.6rem; }
+  .bmp-role-fit span { display: inline-block; font-weight: 700; letter-spacing: 0.05em; border: 1.5px solid var(--green-dark); border-radius: 6px; padding: 0 0.35rem; margin-right: 0.25rem; }
+  .bmp-term-gi { background: var(--green-dark); }
+  .bmp-term-gi b { color: var(--gold); } .bmp-term-gi span { color: rgba(255,255,255,0.8); }
+  .gi-more { margin: 0 0 2.75rem; }
+  .gi-more-head { text-align: center; max-width: 760px; margin: 0 auto 1.25rem; }
+  .gi-more-head p { color: var(--text-muted); line-height: 1.7; }
+  .gi-compare { border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .gc-row { display: grid; grid-template-columns: 150px 1fr 1.4fr; }
+  .gc-row > div { padding: 0.75rem 1rem; font-size: 0.9rem; line-height: 1.55; border-top: 1px solid var(--border); }
+  .gc-row > div:nth-child(2) { color: var(--text-muted); background: #fafaf7; }
+  .gc-row > div:nth-child(3) { color: var(--text); background: var(--green-light); font-weight: 500; }
+  .gc-head > div { border-top: none; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .gc-head > div:nth-child(3) { background: var(--green-dark) !important; color: var(--gold) !important; }
+  .gc-k { font-weight: 700; color: var(--green-dark); }
+  @media (max-width: 640px) {
+    .gc-row { grid-template-columns: 1fr; }
+    .gc-head { display: none; }
+    .gc-row > div { border-top: none; padding: 0.5rem 0.9rem; }
+    .gc-row .gc-k { border-top: 1px solid var(--border); padding-top: 0.8rem; }
+    .gc-row > div:nth-child(2)::before { content: 'Ordinary BMP: '; font-weight: 700; }
+    .gc-row > div:nth-child(3)::before { content: 'Green infrastructure: '; font-weight: 700; color: var(--green-dark); }
+  }
+  .bmp-close { text-align: center; margin-top: 2rem; font-size: 0.95rem; color: var(--text-muted); }
+  .bmp-close a { color: var(--green-dark); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-mark" style="background:none;padding:0;overflow:hidden;width:40px;height:40px;border-radius:8px;">
+  <img src="logo.gif" alt="Mid-America Watershed.Org logo" style="width:40px;height:40px;object-fit:contain;border-radius:8px;" class="logo-gif">
+</div>
+    <div class="nav-logo-text">Mid-America<br>Watershed.Org</div>
+  </a>
+  <div class="nav-links">
+    <a href="#certifications" class="nav-link">Certifications</a>
+    <a href="#why" class="nav-link">Why Certify</a>
+    <a href="#how" class="nav-link">How It Works</a>
+    <a href="resources.html" class="nav-res"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Resources Hub<span class="nav-res-new">Free</span></a>
+    <a href="login.html" class="nav-link">Sign In</a>
+    <a href="register.html" class="nav-cta">Enroll Now</a>
+  </div>
+  <a href="resources.html" class="nav-res nav-res-mobile"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Resources Hub</a>
+</nav>
+
+<!-- RESOURCES BAR -->
+<style>
+@keyframes resSheen { 0% { transform: translateX(-120%) skewX(-20deg); } 60%,100% { transform: translateX(320%) skewX(-20deg); } }
+@keyframes resGlow  { 0%,100% { box-shadow: 0 3px 16px rgba(224,178,60,.45); } 50% { box-shadow: 0 3px 26px rgba(244,215,120,.9); } }
+@keyframes resShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.res-bar{ position:sticky; top:68px; z-index:199; overflow:hidden;
+  background:linear-gradient(90deg,#c79a2b,#eac455 30%,#f7e08d 50%,#eac455 70%,#c79a2b);
+  background-size:220% 100%; animation:resGlow 3.2s ease-in-out infinite, resShift 7s ease-in-out infinite; }
+.res-bar::after{ content:""; position:absolute; top:0; bottom:0; left:0; width:34%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);
+  animation:resSheen 4.2s ease-in-out infinite; pointer-events:none; }
+.res-inner{ position:relative; z-index:2; max-width:1120px; margin:0 auto; padding:.62rem 1.5rem;
+  display:flex; align-items:center; justify-content:center; gap:.6rem 1.1rem; flex-wrap:wrap; text-align:center;
+  font-family:'DM Sans',sans-serif; color:#063d32; }
+.res-inner .rtxt{ font-weight:700; font-size:.95rem; line-height:1.3; color:#063d32; text-shadow:0 1px 0 rgba(255,255,255,.35); }
+.res-btn{ display:inline-flex; align-items:center; gap:.35rem; font-weight:800; font-size:1.02rem; color:#f7e08d;
+  background:#063d32; padding:.55rem 1.3rem; border-radius:22px; text-decoration:none; white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.25); transition:transform .12s, box-shadow .2s; }
+.res-btn:hover{ transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,.32); }
+@media (prefers-reduced-motion: reduce){ .res-bar{ animation:none; } .res-bar::after{ animation:none; display:none; } }
+</style>
+<div class="res-bar">
+  <div class="res-inner">
+    <span class="rtxt">✦ Free green-infrastructure tools &amp; references &mdash; 3D watershed maps for 98 counties, GIST, OASIS, the MW-1 standard &amp; a GIS toolbox.</span>
+    <a class="res-btn" href="resources.html">Explore the Resources Hub &rarr;</a>
+  </div>
+</div>
+
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Professional Green Infrastructure Credentials</div>
+    <h1 class="hero-title">Master <em>Green Infrastructure.</em><br>Lead the future of sustainable communities.</h1>
+    <p class="hero-desc">Four self-paced professional credentials covering the stormwater BMPs you already design, build, inspect and maintain — basins, bioretention, swales, permeable pavement and more — from planning and design through installation, construction, maintenance and management.</p>
+    <div class="hero-actions">
+      <a href="register.html" class="btn-primary">Get certified today</a>
+      <a href="resources.html" class="btn-res"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Free Resources Hub<small>3D maps &amp; tools</small></a>
+      <a href="#certifications" class="btn-secondary">View certifications</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">4</div>
+        <div class="stat-label">Certifications</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">Over 1,500</div>
+        <div class="stat-label">Expert slides</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">80%</div>
+        <div class="stat-label">Pass threshold</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">Self-paced</div>
+        <div class="stat-label">Learn on your schedule</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IS GREEN INFRASTRUCTURE -->
+<!-- YOU ALREADY MANAGE GI: BMP BRIDGE -->
+<section class="bmp-section" id="bmps">
+  <div class="bmp-inner">
+    <div class="bmp-lead">
+      <div class="section-eyebrow">You already work with the building blocks of Green Infrastructure</div>
+      <h2 class="section-title">You may just call it stormwater BMPs</h2>
+      <p>If your sites have a detention basin, a rain garden, a bioswale, permeable pavers, a green roof or an underground stormwater system, you already design, build, inspect or maintain the practices these credentials cover. Permits and ordinances call them <strong>stormwater BMPs</strong> — Best Management Practices — and they are required on most new development and redevelopment. BMPs are where green infrastructure starts — Mid-America Watershed.Org credentials take you from the practices you know to the bigger picture.</p>
+    </div>
+
+    <div class="bmp-equation" aria-label="BMPs are the practice, LID is the site strategy, Green Infrastructure is the connected system">
+      <div class="bmp-term"><b>BMPs</b><span>The individual practice</span></div>
+      <div class="bmp-eq">→</div>
+      <div class="bmp-term"><b>LID</b><span>The site-wide strategy</span></div>
+      <div class="bmp-eq">→</div>
+      <div class="bmp-term bmp-term-gi"><b>GI</b><span>The connected, multi-benefit system</span></div>
+    </div>
+
+    <h3 class="bmp-sub">Practices you probably already deal with</h3>
+    <div class="bmp-grid">
+      <div class="bmp-chip"><b>Detention &amp; retention basins</b>Dry ponds, wet ponds, outlet structures</div>
+      <div class="bmp-chip"><b>Bioretention &amp; rain gardens</b>Planted cells with engineered soil</div>
+      <div class="bmp-chip"><b>Bioswales &amp; vegetated channels</b>Grass and planted conveyance</div>
+      <div class="bmp-chip"><b>Permeable pavement</b>Pavers, porous asphalt and concrete</div>
+      <div class="bmp-chip"><b>Underground systems</b>Chambers, vaults, infiltration galleries</div>
+      <div class="bmp-chip"><b>Sand &amp; media filters</b>Filter strips, sand filters, inserts</div>
+      <div class="bmp-chip"><b>Green roofs &amp; cisterns</b>Rooftop storage and rainwater reuse</div>
+      <div class="bmp-chip"><b>Constructed wetlands</b>And stream buffers, tree boxes, planters</div>
+    </div>
+
+    <div class="gi-more">
+      <div class="gi-more-head">
+        <div class="section-eyebrow">…and so much more</div>
+        <h3 class="bmp-sub" style="margin-bottom:0.4rem">Green infrastructure goes beyond meeting the permit</h3>
+        <p>A BMP is built to check a box on one site. Green infrastructure links those practices into living systems that work harder for the owner, the city and the watershed — for decades.</p>
+      </div>
+      <div class="gi-compare" role="table" aria-label="Ordinary BMP approach compared with a green infrastructure approach">
+        <div class="gc-row gc-head" role="row"><div role="columnheader"></div><div role="columnheader">Ordinary BMP approach</div><div role="columnheader">Green infrastructure approach</div></div>
+        <div class="gc-row" role="row"><div class="gc-k" role="rowheader">Goal</div><div>Meet the permit on this site</div><div>Manage rain as a resource across the whole watershed</div></div>
+        <div class="gc-row" role="row"><div class="gc-k" role="rowheader">Scale</div><div>One practice, one parcel</div><div>Connected networks — streets, parks, corridors, greenways and neighborhoods</div></div>
+        <div class="gc-row" role="row"><div class="gc-k" role="rowheader">Benefits</div><div>Detention and sediment control</div><div>Cleaner water, flood resilience, cooler streets, habitat, recreation, property value and public health</div></div>
+        <div class="gc-row" role="row"><div class="gc-k" role="rowheader">Design</div><div>Size it to the required volume</div><div>Multifunctional landscapes — planting science, engineered soils, hydrology and site ecology working together</div></div>
+        <div class="gc-row" role="row"><div class="gc-k" role="rowheader">Life cycle</div><div>Built, then often forgotten until it fails</div><div>Planned, built, inspected and maintained to keep performing — with budgets to match</div></div>
+        <div class="gc-row" role="row"><div class="gc-k" role="rowheader">Value</div><div>A compliance cost</div><div>An asset — eligible for stormwater fee credits, grants and lower long-term cost where programs allow</div></div>
+      </div>
+    </div>
+
+    <h3 class="bmp-sub">Where you fit</h3>
+    <div class="bmp-roles">
+      <div class="bmp-role">
+        <div class="bmp-role-who">Civil &amp; site engineers</div>
+        <div class="bmp-role-q">Sizing post-construction BMPs, meeting detention and water-quality requirements, choosing the right practice for the soils and getting plans through review.</div>
+        <div class="bmp-role-fit"><span>CGIPD</span> Planning &amp; Design</div>
+      </div>
+      <div class="bmp-role">
+        <div class="bmp-role-who">Contractors &amp; installers</div>
+        <div class="bmp-role-q">Building BMPs that pass inspection the first time — excavation, soil media, sequencing, protecting the system from construction sediment and avoiding costly failures.</div>
+        <div class="bmp-role-fit"><span>CGIIC</span> Installation &amp; Construction</div>
+      </div>
+      <div class="bmp-role">
+        <div class="bmp-role-who">Facility, property &amp; HOA managers</div>
+        <div class="bmp-role-q">The basins, swales and underground systems on your property usually come with a recorded maintenance agreement — and inspection notices when they clog, erode or stand full of water.</div>
+        <div class="bmp-role-fit"><span>CGIMM</span> Maintenance &amp; Management</div>
+      </div>
+      <div class="bmp-role">
+        <div class="bmp-role-who">Public works, MS4 &amp; inspection staff</div>
+        <div class="bmp-role-q">Reviewing plans, inspecting private and public BMPs, tracking maintenance and reporting under your MS4 permit — the whole life cycle in one place.</div>
+        <div class="bmp-role-fit"><span>CGIPD</span><span>CGIIC</span><span>CGIMM</span> → <span>CMGI</span></div>
+      </div>
+    </div>
+    <p class="bmp-close">Every credential is more than 30 hours toward the PDH, PDU and CEU requirements of the licenses you already hold. <a href="#certifications">See the four credentials →</a></p>
+  </div>
+</section>
+
+<section class="gi-section" id="about">
+  <div class="gi-inner">
+    <div class="gi-text">
+      <div class="section-eyebrow">What is Green Infrastructure?</div>
+      <h2>Nature-based solutions for a resilient built environment</h2>
+      <p>
+        <strong>Green Infrastructure (GI)</strong> refers to the strategic integration of natural systems and engineered solutions designed to address environmental challenges in urban and rural landscapes. It incorporates interconnected networks of natural and constructed features — bioretention areas, green roofs, permeable pavements, constructed wetlands, urban forests, rain gardens, and more — that replicate ecological processes to deliver critical services including stormwater management, water quality improvement, climate adaptation, flood mitigation, urban heat reduction, and enhanced public health.
+      </p>
+      <p>
+        Unlike traditional "gray infrastructure" such as concrete storm drains, Green Infrastructure works <strong>with natural processes</strong> rather than against them — managing rainfall at its source, reducing runoff, improving water quality, sequestering carbon, and creating more livable, resilient communities. GI is applied at every scale: from a single rain garden on a residential lot to watershed-wide planning frameworks guiding entire cities and regions.
+      </p>
+      <p>
+        GI intersects with stormwater engineering, landscape architecture, urban planning, environmental compliance, land development, construction, ecology, public policy, and community development — making it one of the most cross-disciplinary fields in the built environment today.
+      </p>
+
+      <!-- CAREERS TRIGGER -->
+      <div style="margin-top:1.5rem;">
+        <div style="display:inline-block;background:var(--gold);color:var(--green-dark);font-size:0.72rem;font-weight:700;padding:0.3rem 0.9rem;border-radius:99px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;">Who should get certified?</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--text);line-height:1.25;margin-bottom:1rem;">Green Infrastructure reaches across nearly every profession in the built environment</div>
+        <div style="position:relative;">
+          <div class="careers-trigger" id="careersTrigger" onclick="toggleCareers()" style="background:var(--green-dark);color:#fff;border:none;padding:0.85rem 1.25rem;border-radius:10px;width:100%;justify-content:space-between;display:flex;align-items:center;gap:0.75rem;cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <span style="font-size:1.2rem;">👷</span>
+              <div>
+                <div style="font-size:0.9rem;font-weight:500;color:#fff;">See which professions and industries qualify</div>
+                <div style="font-size:0.78rem;color:rgba(255,255,255,0.65);margin-top:2px;">50+ job titles across 8 professional sectors</div>
+              </div>
+            </div>
+            <span class="ct-arrow" style="color:rgba(255,255,255,0.7);font-size:0.8rem;">▼</span>
+          </div>
+        <div class="careers-panel" id="careersPanel">
+          <div class="cp-title">Green Infrastructure touches nearly every profession in the built environment</div>
+          <div class="cp-sub">If your work involves land, water, construction, planning, regulation, or community stewardship — Green Infrastructure credentials apply to you.</div>
+          <div class="cp-grid">
+            <div class="cp-category">
+              <div class="cp-cat-title">Engineering & Design</div>
+              <ul class="cp-cat-items">
+                <li>Civil Engineers</li>
+                <li>Stormwater Engineers</li>
+                <li>Hydraulic & Hydrologic Engineers</li>
+                <li>Environmental Engineers</li>
+                <li>Geotechnical Engineers</li>
+                <li>Site Design Engineers</li>
+                <li>Water Resources Engineers</li>
+              </ul>
+            </div>
+            <div class="cp-category">
+              <div class="cp-cat-title">Landscape & Planning</div>
+              <ul class="cp-cat-items">
+                <li>Landscape Architects</li>
+                <li>Urban & Regional Planners</li>
+                <li>Watershed Planners</li>
+                <li>Land Use Planners</li>
+                <li>Site Designers</li>
+                <li>Urban Designers</li>
+                <li>Parks & Recreation Planners</li>
+              </ul>
+            </div>
+            <div class="cp-category">
+              <div class="cp-cat-title">Construction & Installation</div>
+              <ul class="cp-cat-items">
+                <li>General Contractors</li>
+                <li>Landscape Contractors</li>
+                <li>Excavation & Grading Contractors</li>
+                <li>Irrigation Contractors</li>
+                <li>Erosion Control Specialists</li>
+                <li>Green Roof Installers</li>
+                <li>Permeable Paving Contractors</li>
+              </ul>
+            </div>
+            <div class="cp-category">
+              <div class="cp-cat-title">Regulation & Compliance</div>
+              <ul class="cp-cat-items">
+                <li>Stormwater Inspectors</li>
+                <li>MS4 Permit Coordinators</li>
+                <li>Environmental Compliance Officers</li>
+                <li>Regulatory Agency Staff (EPA, State)</li>
+                <li>Plan Review Engineers</li>
+                <li>Building & Zoning Officials</li>
+                <li>Floodplain Managers</li>
+              </ul>
+            </div>
+            <div class="cp-category">
+              <div class="cp-cat-title">Municipal & Government</div>
+              <ul class="cp-cat-items">
+                <li>Public Works Directors & Staff</li>
+                <li>Stormwater Utility Managers</li>
+                <li>Municipal Engineers</li>
+                <li>City & County Planners</li>
+                <li>Water Quality Program Managers</li>
+                <li>Parks & Greenways Managers</li>
+                <li>Transportation & Street Designers</li>
+              </ul>
+            </div>
+            <div class="cp-category">
+              <div class="cp-cat-title">Environment & Science</div>
+              <ul class="cp-cat-items">
+                <li>Environmental Scientists</li>
+                <li>Ecologists & Restoration Ecologists</li>
+                <li>Wetland Scientists & Biologists</li>
+                <li>Water Quality Scientists</li>
+                <li>Soil Scientists</li>
+                <li>Botanists & Horticulturalists</li>
+                <li>Wildlife Biologists</li>
+              </ul>
+            </div>
+            <div class="cp-category">
+              <div class="cp-cat-title">Development & Real Estate</div>
+              <ul class="cp-cat-items">
+                <li>Land Developers</li>
+                <li>Real Estate Developers</li>
+                <li>HOA Managers & Directors</li>
+                <li>Property Managers</li>
+                <li>Facilities Managers</li>
+                <li>Sustainability Officers</li>
+                <li>LEED & Green Building Professionals</li>
+              </ul>
+            </div>
+            <div class="cp-category">
+              <div class="cp-cat-title">Nonprofit, Education & Policy</div>
+              <ul class="cp-cat-items">
+                <li>Watershed & Conservation Nonprofits</li>
+                <li>Environmental Advocacy Organizations</li>
+                <li>University & Extension Educators</li>
+                <li>K–12 STEM Educators</li>
+                <li>Policy Analysts & Advisors</li>
+                <li>Grant Writers & Program Officers</li>
+                <li>Community Organizers & Stewards</li>
+              </ul>
+            </div>
+          </div>
+          <div class="cp-footer">This list is illustrative — not exhaustive. Green Infrastructure is one of the fastest-growing cross-disciplinary fields in sustainable land and water management.</div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gi-pillars">
+      <div class="gi-pillar">
+        <div class="pillar-icon">💧</div>
+        <div>
+          <div class="pillar-title">Stormwater Management</div>
+          <div class="pillar-desc">Manages rainfall at its source through infiltration, evapotranspiration, storage, and filtration — reducing runoff volume, peak flows, and downstream flooding.</div>
+        </div>
+      </div>
+      <div class="gi-pillar">
+        <div class="pillar-icon">🌿</div>
+        <div>
+          <div class="pillar-title">Water Quality Improvement</div>
+          <div class="pillar-desc">Removes pollutants — sediment, nutrients, heavy metals, bacteria — from stormwater before it reaches rivers, lakes, and groundwater.</div>
+        </div>
+      </div>
+      <div class="gi-pillar">
+        <div class="pillar-icon">🏙️</div>
+        <div>
+          <div class="pillar-title">Climate & Community Resilience</div>
+          <div class="pillar-desc">Mitigates urban heat islands, sequesters carbon, supports biodiversity, raises property values, and creates healthier, more livable communities.</div>
+        </div>
+      </div>
+      <div class="gi-pillar">
+        <div class="pillar-icon">⚖️</div>
+        <div>
+          <div class="pillar-title">Regulatory Compliance</div>
+          <div class="pillar-desc">Helps municipalities and developers meet Clean Water Act NPDES, MS4 permit, TMDL, and local stormwater requirements through sustainable, cost-effective practices.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section class="certs-section" id="certifications">
+  <div class="section-header">
+    <div class="section-eyebrow">Four Professional Credentials · CGIPD · CGIIC · CGIMM · CMGI</div>
+    <h2 class="section-title">Earn them one at a time. Collect all four.</h2>
+    <p class="section-desc">Each credential is a standalone certification you can put after your name — and each is more than 30 hours of professional development you can document toward the PDU, CEU and PDH requirements of the credentials you already hold. Earn CGIPD, CGIIC and CGIMM to unlock the CMGI — Master of Green Infrastructure.</p>
+  </div>
+
+  <div class="certs-grid">
+    <!-- CERT 1 -->
+    <div class="cert-card">
+      <div class="cert-card-header">
+        <div class="cert-number cn-1">Certification 1</div>
+        <div class="cred-mark">CGIPD</div>
+        <div class="cert-title">Green Infrastructure Planning and Design</div>
+        <div class="cert-price">$249</div>
+        <div class="ce-chip">30+ hrs · counts toward PDU / CEU / PDH</div>
+      </div>
+      <div class="cert-card-body">
+        <p class="cert-desc">Covers the principles, strategies, and techniques of Green Infrastructure and Low Impact Development (LID) at the planning and design level. Includes stormwater management approaches, GI component types, site assessment fundamentals, regulatory frameworks, and real-world case studies from cities across the United States.</p>
+        <div class="cert-modules">
+          <div class="cert-module-item">GI &amp; LID Fundamentals</div>
+          <div class="cert-module-item">Unified GI/LID/BMP Understanding &amp; Roles</div>
+          <div class="cert-module-item">Hydrology, Policy &amp; Funding</div>
+          <div class="cert-module-item">GI/LID Synergy &amp; Sustainable Urban Development</div>
+          <div class="cert-module-item">GI Networks, Project Planning &amp; Regulatory Compliance</div>
+          <div class="cert-module-item">Adaptive Management, Water Management &amp; BMP/LID Selection</div>
+          <div class="cert-module-item">Plants in BMPs and LID Systems</div>
+        </div>
+        <a href="register.html" class="cert-enroll-btn btn-enroll-green">Enroll — $249</a>
+      </div>
+    </div>
+
+    <!-- CERT 2 -->
+    <div class="cert-card">
+      <div class="cert-card-header">
+        <div class="cert-number cn-2">Certification 2</div>
+        <div class="cred-mark">CGIIC</div>
+        <div class="cert-title">Green Infrastructure Installation and Construction</div>
+        <div class="cert-price">$249</div>
+        <div class="ce-chip">30+ hrs · counts toward PDU / CEU / PDH</div>
+      </div>
+      <div class="cert-card-body">
+        <p class="cert-desc">Focuses on the practical installation and construction of Green Infrastructure practices. Covers materials, methods, site preparation, quality control, contractor responsibilities, sequencing, and field application of bioretention, permeable pavement, green roofs, and related LID best management practices.</p>
+        <div class="cert-modules">
+          <div class="cert-module-item">Foundations of GI, LID &amp; BMP Terminology</div>
+          <div class="cert-module-item">Legal Responsibilities, Documentation &amp; Permitting</div>
+          <div class="cert-module-item">Site Preparation, Testing, Soils &amp; Excavation</div>
+          <div class="cert-module-item">Construction of LID BMPs</div>
+          <div class="cert-module-item">Sequencing, Logistics, Quality Control &amp; Avoiding Failure</div>
+          <div class="cert-module-item">Retrofitting GI Into Existing Systems</div>
+          <div class="cert-module-item">Post Construction</div>
+          <div class="cert-module-item">Certifying GI Projects and Installations</div>
+        </div>
+        <a href="register.html" class="cert-enroll-btn btn-enroll-green">Enroll — $249</a>
+      </div>
+    </div>
+
+    <!-- CERT 3 -->
+    <div class="cert-card">
+      <div class="cert-card-header">
+        <div class="cert-number cn-3">Certification 3</div>
+        <div class="cred-mark">CGIMM</div>
+        <div class="cert-title">Green Infrastructure Maintenance and Management</div>
+        <div class="cert-price">$249</div>
+        <div class="ce-chip">30+ hrs · counts toward PDU / CEU / PDH</div>
+      </div>
+      <div class="cert-card-body">
+        <p class="cert-desc">Equips professionals with the knowledge and skills to ensure the long-term success of Green Infrastructure systems. Covers lifecycle management, inspection protocols, routine and advanced maintenance, troubleshooting and repair, MS4 permit compliance, cost forecasting, and future innovations including AI monitoring and climate adaptation.</p>
+        <div class="cert-modules">
+          <div class="cert-module-item">Importance of Inspection and Maintenance</div>
+          <div class="cert-module-item">Routine and Advanced Maintenance</div>
+          <div class="cert-module-item">Troubleshooting and Repairs</div>
+          <div class="cert-module-item">Inspection Tools and Lifecycle Planning</div>
+          <div class="cert-module-item">Policy, Compliance, and Funding</div>
+          <div class="cert-module-item">Future Innovations and Climate Adaptation</div>
+        </div>
+        <a href="register.html" class="cert-enroll-btn btn-enroll-green">Enroll — $249</a>
+      </div>
+    </div>
+
+    <!-- CERT 4 -->
+    <div class="cert-card cert-4">
+      <div class="cert-card-header" style="padding:1.75rem 2rem;">
+        <span class="cert-4-crown">🏆</span>
+        <div class="cert-4-tag">Certification 4 — Master Level</div>
+        <div class="cred-mark">CMGI</div>
+        <div class="cert-title">Master of Green Infrastructure</div>
+        <div class="ce-chip">30+ hrs · counts toward PDU / CEU / PDH</div>
+        <div style="color:rgba(255,255,255,0.6); font-size:0.85rem; margin-top:0.4rem;">Prerequisite: CGIPD, CGIIC &amp; CGIMM &nbsp;·&nbsp; Available individually or included in the complete package</div>
+      </div>
+      <div class="cert-card-body">
+        <div class="cert-4-left">
+          <p class="cert-desc">The highest professional credential offered by Mid-America Watershed.Org. Certification 4 is a fully standalone certification available individually at $299, or included in the complete package. It may be pursued immediately after passing Certifications 1, 2, and 3 — or years later as your career develops. There is no time limit between certifications.</p>
+          <p class="cert-desc" style="margin-top:0.75rem;">This advanced certification covers ecological systems and landscape architecture theory, watershed planning at the regional scale, advanced site design, materials science, planting ecology, and performance evaluation. Earning this credential signifies professional leadership in Green Infrastructure at the landscape architecture and watershed planning level — demonstrating comprehensive mastery across all disciplines of the field.</p>
+          <div style="margin-top:1.25rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <div style="font-size:2rem; font-weight:600; color:var(--green-dark);">$299</div>
+            <div>
+              <a href="register.html" class="cert-enroll-btn btn-enroll-gold" style="display:inline-block; width:auto; padding:0.7rem 1.75rem;">Enroll — $299</a>
+            </div>
+          </div>
+          <p class="cert-prereq" style="text-align:left; margin-top:0.5rem;">Also included in the complete package ($899 for all four certifications)</p>
+        </div>
+        <div class="cert-4-right">
+          <div style="font-size:0.75rem; font-weight:600; color:var(--green-dark); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:0.75rem;">6 Modules</div>
+          <div class="cert-modules">
+            <div class="cert-module-item">Ecological Systems &amp; Site Analysis</div>
+            <div class="cert-module-item">GI Composition, Edges &amp; Multifunctional Landscapes</div>
+            <div class="cert-module-item">Materials, Planting Science &amp; Engineered Soils</div>
+            <div class="cert-module-item">Performance Evaluation, Greenway Networks &amp; Retrofit Design</div>
+            <div class="cert-module-item">Communication, Leadership &amp; Professional Practice in GI</div>
+            <div class="cert-module-item">Advanced Technical Methods: Microclimate, Analysis &amp; Portfolio</div>
+          </div>
+          <div style="margin-top:1.25rem; background:var(--gold-light); border:1.5px solid var(--gold); border-radius:10px; padding:1rem 1.25rem;">
+            <div style="font-size:0.78rem; font-weight:600; color:#7a5c10; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.4rem;">The ultimate credential</div>
+            <div style="font-size:0.85rem; color:#5c420a; line-height:1.6;">Holding all four credentials earns you the <strong>CMGI — Master of Green Infrastructure</strong> designation — recognized professional mastery across planning, design, installation, construction, maintenance, and management of Green Infrastructure.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTINUING EDUCATION -->
+<section class="ce-section" id="continuing-education">
+  <div class="ce-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Continuing Education Built In</div>
+      <h2 class="section-title">Every credential also keeps your other credentials current</h2>
+      <p class="section-desc">Each Mid-America Watershed.Org certification is more than 30 hours of self-paced professional development with graded module quizzes and a 100-question final exam — the kind of documented coursework most licensing and certifying bodies accept toward renewal. Earn a new credential and log the hours toward the ones you already hold.</p>
+    </div>
+    <div class="ce-grid">
+      <div class="ce-card"><div class="ce-card-k">PDUs</div><div class="ce-card-d">Professional Development Units for credentials such as CPESC, CPSWQ, CESSWI and other stormwater, erosion-control and inspector certifications.</div></div>
+      <div class="ce-card"><div class="ce-card-k">PDHs</div><div class="ce-card-d">Professional Development Hours for Professional Engineer license renewal in most states, documented with your dated certificate.</div></div>
+      <div class="ce-card"><div class="ce-card-k">CEUs &amp; CE hours</div><div class="ce-card-d">Continuing education for LEED, ENV SP, landscape architecture, arborist and floodplain-management credentials and other green-building programs.</div></div>
+      <div class="ce-card"><div class="ce-card-k">CM credits</div><div class="ce-card-d">Certification Maintenance for planners — watershed planning, policy, funding and regulatory content suited to AICP self-reporting.</div></div>
+    </div>
+    <p class="ce-note">Your downloadable certificate lists your name, certificate number, credential, completion date and course hours for your records. Each credentialing body sets its own rules for which courses and how many hours it accepts — check with yours before you submit. Questions? <a href="mailto:admin@midamericawatershed.org" style="color:var(--green-dark)">admin@midamericawatershed.org</a></p>
+  </div>
+</section>
+
+<!-- PACKAGE BANNER -->
+<section style="background: linear-gradient(135deg, #062e25 0%, #085041 50%, #062e25 100%); padding: 4rem 2rem; position: relative; overflow: hidden; border-top: 4px solid var(--gold); border-bottom: 4px solid var(--gold);">
+  <!-- Background glow effects -->
+  <div style="position:absolute; top:-80px; left:-80px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, rgba(201,168,76,0.18) 0%, transparent 70%); pointer-events:none;"></div>
+  <div style="position:absolute; bottom:-80px; right:-80px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%); pointer-events:none;"></div>
+
+  <div style="max-width:1000px; margin:0 auto; position:relative; z-index:2;">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:2.5rem;">
+      <div style="display:inline-flex; align-items:center; gap:0.5rem; background:var(--gold); color:var(--green-dark); font-size:0.78rem; font-weight:700; padding:0.35rem 1.1rem; border-radius:99px; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1rem;">⭐ Best Value — Save $147</div>
+      <h2 style="font-family:'DM Serif Display',serif; font-size:clamp(1.8rem,4vw,2.8rem); color:#fff; line-height:1.15; margin-bottom:0.75rem;">Complete Package — <em style="color:var(--gold); font-style:italic;">CGIPD · CGIIC · CGIMM · CMGI</em></h2>
+      <p style="color:rgba(255,255,255,0.65); font-size:1rem; max-width:680px; margin:0 auto; line-height:1.7;">The complete path to becoming a <strong style="color:#fff;">Master of Green Infrastructure</strong> — all four certifications in one purchase at a significant discount.</p>
+    </div>
+
+    <!-- Value description -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem;">
+      <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+        <div style="font-size:1.3rem; flex-shrink:0;">📚</div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:600; color:#fff; margin-bottom:0.2rem;">Over 1,500 Expert Slides</div>
+          <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.5;">Four complete certification courses with professionally developed content drawn from real-world GI projects, regulatory frameworks, and field applications across the United States.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+        <div style="font-size:1.3rem; flex-shrink:0;">🎯</div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:600; color:#fff; margin-bottom:0.2rem;">Four Standalone Certifications</div>
+          <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.5;">Each is a separate credential you earn individually — CGIPD (Planning &amp; Design), CGIIC (Installation &amp; Construction), CGIMM (Maintenance &amp; Management) and the CMGI Master of Green Infrastructure designation.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+        <div style="font-size:1.3rem; flex-shrink:0;">🔁</div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:600; color:#fff; margin-bottom:0.2rem;">Exclusive 4th Exam Attempt Option</div>
+          <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.5;">Every user gets 3 attempts to pass each certification's final exam. If all 3 are exhausted, package buyers have an exclusive option — purchase one additional attempt for $50 per certification. This $50 fee applies separately to each certification if needed and is not available to individual purchasers.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+        <div style="font-size:1.3rem; flex-shrink:0;">⏱️</div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:600; color:#fff; margin-bottom:0.2rem;">No Time Limit — Learn at Your Pace</div>
+          <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.5;">Take certifications back-to-back or spread them across years. Your progress is saved permanently — pick up exactly where you left off every time you return.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+        <div style="font-size:1.3rem; flex-shrink:0;">📜</div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:600; color:#fff; margin-bottom:0.2rem;">Four Downloadable Certificates</div>
+          <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.5;">Pass each exam and instantly download your personalized certificate PDF — with your name, certificate number, date earned, and credential — for your portfolio, LinkedIn, and continuing-education records. More than 120 professional development hours across all four.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+        <div style="font-size:1.3rem; flex-shrink:0;">🏆</div>
+        <div>
+          <div style="font-size:0.85rem; font-weight:600; color:#fff; margin-bottom:0.2rem;">Master of Green Infrastructure Designation</div>
+          <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.5;">Complete all four certifications and earn the highest professional credential offered by Mid-America Watershed.Org — recognized mastery across every discipline of the Green Infrastructure field.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- What's included grid -->
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2.5rem;">
+      <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:1.25rem; text-align:center;">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">📐</div>
+        <div style="font-size:0.72rem; font-weight:600; color:var(--gold); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.3rem;">Cert 1</div>
+        <div class="cred-mark-sm">CGIPD</div>
+        <div style="font-size:0.85rem; color:#fff; font-weight:500; line-height:1.3;">Green Infrastructure Planning and Design</div>
+        <div style="font-size:0.82rem; color:rgba(255,255,255,0.4); margin-top:0.4rem;">$249 individually</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:1.25rem; text-align:center;">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">🏗️</div>
+        <div style="font-size:0.72rem; font-weight:600; color:var(--gold); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.3rem;">Cert 2</div>
+        <div class="cred-mark-sm">CGIIC</div>
+        <div style="font-size:0.85rem; color:#fff; font-weight:500; line-height:1.3;">Green Infrastructure Installation and Construction</div>
+        <div style="font-size:0.82rem; color:rgba(255,255,255,0.4); margin-top:0.4rem;">$249 individually</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:1.25rem; text-align:center;">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">🔧</div>
+        <div style="font-size:0.72rem; font-weight:600; color:var(--gold); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.3rem;">Cert 3</div>
+        <div class="cred-mark-sm">CGIMM</div>
+        <div style="font-size:0.85rem; color:#fff; font-weight:500; line-height:1.3;">Green Infrastructure Maintenance and Management</div>
+        <div style="font-size:0.82rem; color:rgba(255,255,255,0.4); margin-top:0.4rem;">$249 individually</div>
+      </div>
+      <div style="background:rgba(201,168,76,0.15); border:2px solid var(--gold); border-radius:12px; padding:1.25rem; text-align:center;">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">🏆</div>
+        <div style="font-size:0.72rem; font-weight:600; color:var(--gold); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.3rem;">Cert 4</div>
+        <div class="cred-mark-sm">CMGI</div>
+        <div style="font-size:0.85rem; color:#fff; font-weight:500; line-height:1.3;">Master of Green Infrastructure</div>
+        <div style="font-size:0.82rem; color:rgba(255,255,255,0.4); margin-top:0.4rem;">$299 individually</div>
+      </div>
+    </div>
+
+    <!-- Price + CTA -->
+    <div style="display:flex; align-items:center; justify-content:center; gap:3rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+      <div style="text-align:center;">
+        <div style="font-size:0.85rem; color:rgba(255,255,255,0.4); text-decoration:line-through; margin-bottom:0.1rem;">$1,046 individually</div>
+        <div style="font-family:'DM Serif Display',serif; font-size:4rem; color:var(--gold); line-height:1;">$899</div>
+        <div style="font-size:0.85rem; color:rgba(255,255,255,0.5);">Save $147 · 3 exam attempts per certification included · Exclusive 4th attempt available for $50 per cert (package buyers only)</div>
+      </div>
+      <div style="text-align:center;">
+        <a href="register.html" style="display:inline-block; background:var(--gold); color:var(--green-dark); font-family:'DM Sans',sans-serif; font-weight:700; font-size:1.1rem; padding:1rem 2.5rem; border-radius:12px; text-decoration:none; margin-bottom:0.6rem; transition:background 0.2s;">Get the complete package →</a>
+        <div style="font-size:0.8rem; color:rgba(255,255,255,0.4);">Each certification has its own coursework, modules, and final exam</div>
+      </div>
+    </div>
+
+    <!-- Fine print -->
+    <div style="text-align:center; font-size:0.8rem; color:rgba(255,255,255,0.35); line-height:1.6; max-width:680px; margin:0 auto;">
+      Certification 4 unlocks automatically after passing Certifications 1, 2 &amp; 3 — pursue them back-to-back or years apart, there is no time limit. Secure payment via Stripe.
+    </div>
+
+  </div>
+</section>
+
+<!-- RESOURCES HUB -->
+<section style="background:var(--green-dark);color:var(--white);padding:3.75rem 1.5rem">
+  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:2.25rem;flex-wrap:wrap">
+    <div style="flex:1;min-width:260px">
+      <div style="font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)">Free &middot; Always</div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:2rem;line-height:1.15;margin:.45rem 0 .65rem;color:var(--white)">Explore our free Resources Hub</h2>
+      <p style="font-family:'DM Sans',sans-serif;font-size:1.02rem;line-height:1.55;color:rgba(255,255,255,.82);margin:0;max-width:60ch">Beyond certification, Mid-America Watershed.Org offers free green-infrastructure tools and references you can use today &mdash; the GIST practice selector, the OASIS open-space assessment, the MW-1 technical standard, and a GIS data toolbox. A growing library for planners, developers and communities.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.1rem">
+        <span style="font-family:'DM Sans',sans-serif;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:4px 13px;font-size:.78rem;color:rgba(255,255,255,.85)">GIST tool</span>
+        <span style="font-family:'DM Sans',sans-serif;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:4px 13px;font-size:.78rem;color:rgba(255,255,255,.85)">OASIS assessment</span>
+        <span style="font-family:'DM Sans',sans-serif;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:4px 13px;font-size:.78rem;color:rgba(255,255,255,.85)">MW-1 standard</span>
+        <span style="font-family:'DM Sans',sans-serif;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:4px 13px;font-size:.78rem;color:rgba(255,255,255,.85)">GIS toolbox</span>
+      </div>
+    </div>
+    <div style="flex:0 0 auto">
+      <a href="resources.html" style="display:inline-flex;align-items:center;gap:.5rem;background:var(--gold);color:var(--green-dark);font-family:'DM Sans',sans-serif;font-weight:600;font-size:1.02rem;padding:.95rem 1.85rem;border-radius:10px;text-decoration:none">Explore the Resources Hub &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CERTIFY -->
+<section class="why-section" id="why">
+  <div class="why-inner">
+    <div class="section-header" style="text-align:left; max-width:100%; margin-bottom:0">
+      <div class="section-eyebrow">Why get certified?</div>
+      <h2 class="section-title">Green Infrastructure is the fastest-growing discipline in sustainable land and water management</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon">📋</div>
+        <div class="why-title">Regulatory demand is growing</div>
+        <div class="why-desc">Federal MS4 stormwater permits, TMDL requirements, and local ordinances increasingly mandate Green Infrastructure. Certified professionals are essential to help municipalities and developers meet these requirements.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🏗️</div>
+        <div class="why-title">The field spans every sector</div>
+        <div class="why-desc">From civil engineers and landscape architects to contractors, inspectors, planners, nonprofit managers, and government officials — Green Infrastructure credentials are relevant across an exceptionally broad range of professions and industries.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🎓</div>
+        <div class="why-title">Stand apart professionally</div>
+        <div class="why-desc">Demonstrate verified, specialized knowledge that sets you apart in competitive hiring, contracting, and project selection. Mid-America Watershed.Org certifications signal expertise in a field where formal credentials are still relatively rare and highly valued.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🌎</div>
+        <div class="why-title">Real-world, applied content</div>
+        <div class="why-desc">Course content draws on real projects, regulatory frameworks, and field applications — not theory alone. Case studies from cities including Chicago, Seattle, Philadelphia, Kansas City, Portland, Los Angeles, and Atlanta ground every concept.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🖥️</div>
+        <div class="why-title">Fully self-paced and accessible</div>
+        <div class="why-desc">Learn on your schedule, on any device. The platform includes a built-in read-aloud feature, resume-where-you-left-off progress tracking, and clear module-by-module structure that fits into a busy professional's life.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🏆</div>
+        <div class="why-title">A credential pathway that grows with you</div>
+        <div class="why-desc">Start with one certification or purchase the full package. Each credential builds on the last — culminating in the Master of Green Infrastructure designation, the highest professional credential in the field offered by Mid-America Watershed.Org.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section-header">
+    <div class="section-eyebrow">How it works</div>
+    <h2 class="section-title">From enrollment to credential in five steps</h2>
+  </div>
+  <div class="how-steps">
+    <div class="how-step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Create your account and purchase a certification</div>
+        <div class="step-desc">Register with your name, email, address, and phone. Purchase a single certification ($249 each) or the complete package of all four certifications for $899. Secure payment via Stripe.</div>
+      </div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Work through your modules at your own pace</div>
+        <div class="step-desc">Each certification is divided into modules. Navigate slide by slide, use the built-in read-aloud feature, and pick up exactly where you left off every time you return. Videos and additional resources are embedded throughout.</div>
+      </div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Pass each module quiz to advance</div>
+        <div class="step-desc">At the end of each module, complete a multiple-choice quiz. Score 80% or higher to unlock the next module. If you don't pass, review the module slides and retake — there are no attempt limits on module quizzes.</div>
+      </div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Pass the final exam to earn your certification</div>
+        <div class="step-desc">After completing all modules, take the comprehensive final exam — 100 to 120 multiple choice questions across all topics. Score 80% or higher to pass. You have up to 3 attempts. Pass and your certificate is generated immediately.</div>
+      </div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Download your certificate and advance your career</div>
+        <div class="step-desc">Your personalized certificate PDF — with your name, certificate number, date, and credential (CGIPD, CGIIC, CGIMM or CMGI) — is available to download immediately. Earn CGIPD, CGIIC and CGIMM to unlock the CMGI — Master of Green Infrastructure.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2 class="cta-title">Ready to get certified?</h2>
+    <p class="cta-desc">Join the growing community of Green Infrastructure professionals earning credentials through Mid-America Watershed.Org. Start today — at your own pace, on your own schedule.</p>
+    <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+      <a href="register.html" class="btn-primary">Create your account</a>
+      <a href="approval.html" class="btn-primary" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.6);">Ask my employer to pay →</a>
+    </div>
+    <p style="color:rgba(255,255,255,0.55);font-size:0.85rem;margin-top:1rem;">Pick your job title and we'll write the approval request for your manager — why it matters for your role, and what it costs.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Mid-America Watershed.Org</div>
+    <div class="footer-links">
+      <a href="register.html" class="footer-link">Enroll</a>
+      <a href="login.html" class="footer-link">Sign In</a>
+      <a href="#certifications" class="footer-link">Certifications</a>
+      <a href="#about" class="footer-link">About GI</a>
+      <a href="admin.html" class="footer-link" style="color:rgba(255,255,255,0.2);">Administration</a>
+    </div>
+    <div class="footer-copy">© 2026 Mid-America Watershed.Org. All rights reserved. Professional Green Infrastructure Certifications.</div>
+  </div>
+</footer>
+
+<script>
+function toggleCareers() {
+  const trigger = document.getElementById('careersTrigger');
+  const panel = document.getElementById('careersPanel');
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open');
+  trigger.classList.toggle('open');
+}
+
+// Close panel when clicking outside
+document.addEventListener('click', function(e) {
+  const trigger = document.getElementById('careersTrigger');
+  const panel = document.getElementById('careersPanel');
+  if (!trigger.contains(e.target) && !panel.contains(e.target)) {
+    panel.classList.remove('open');
+    trigger.classList.remove('open');
+  }
+});
+</script>
+
+</body>
+</html>
