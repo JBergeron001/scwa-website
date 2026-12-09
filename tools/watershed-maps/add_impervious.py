@@ -24,25 +24,26 @@ def fetch(gid, w, e, s, n, f):
             print('  retry', a + 1, ex); time.sleep(10 + 10 * a)
     raise SystemExit('land cover service unavailable for ' + gid)
 
-root = sys.argv[1]
-ids = sys.argv[2:] or sorted(os.path.basename(d) for d in glob.glob(os.path.join(root, '[0-9]*')))
-for gid in ids:
-    files = [f for f in sorted(glob.glob(os.path.join(root, gid, '*.json'))) if not f.endswith(('notes.json', 'info.json'))]
-    Ds = [(f, json.load(open(f))) for f in files]
-    w = min(D['bb'][0] for f, D in Ds) - .01; e = max(D['bb'][1] for f, D in Ds) + .01
-    s = min(D['bb'][2] for f, D in Ds) - .01; n = max(D['bb'][3] for f, D in Ds) + .01
-    cell = min(D['cellkm'] for f, D in Ds)
-    fac = 0.5 if cell >= 0.06 else 1.0           # about 60 m source pixels; grid cells are 80 m and larger
-    if (e - w) * (n - s) > 6: fac = 0.33           # very large watershed views
-    src = rasterio.open(fetch(gid, round(w, 4), round(e, 4), round(s, 4), round(n, 4), fac))
-    a = src.read(1).astype(np.float32); a[a > 100] = 0
-    out = []
-    for f, D in Ds:
-        W, E, S, N = D['bb']; nx, ny = D['nx'], D['ny']
-        dst = np.zeros((ny, nx), np.float32)
-        reproject(a, dst, src_transform=src.transform, src_crs=src.crs, dst_transform=from_bounds(W, S, E, N, nx, ny), dst_crs='EPSG:4326',
-                  resampling=Resampling.average, src_nodata=None, dst_nodata=None)
-        D['imp'] = base64.b64encode(np.clip(np.round(dst), 0, 100).astype(np.uint8).tobytes()).decode()
-        json.dump(D, open(f, 'w'), separators=(',', ':'))
-        out.append(float(dst.mean()))
-    print(gid, len(Ds), 'grids, county mean paved %.1f%%' % out[[os.path.basename(f) for f, D in Ds].index('county.json')], flush=True)
+if __name__ == '__main__':
+    root = sys.argv[1]
+    ids = sys.argv[2:] or sorted(os.path.basename(d) for d in glob.glob(os.path.join(root, '[0-9]*')))
+    for gid in ids:
+        files = [f for f in sorted(glob.glob(os.path.join(root, gid, '*.json'))) if not f.endswith(('notes.json', 'info.json'))]
+        Ds = [(f, json.load(open(f))) for f in files]
+        w = min(D['bb'][0] for f, D in Ds) - .01; e = max(D['bb'][1] for f, D in Ds) + .01
+        s = min(D['bb'][2] for f, D in Ds) - .01; n = max(D['bb'][3] for f, D in Ds) + .01
+        cell = min(D['cellkm'] for f, D in Ds)
+        fac = 0.5 if cell >= 0.06 else 1.0           # about 60 m source pixels; grid cells are 80 m and larger
+        if (e - w) * (n - s) > 6: fac = 0.33           # very large watershed views
+        src = rasterio.open(fetch(gid, round(w, 4), round(e, 4), round(s, 4), round(n, 4), fac))
+        a = src.read(1).astype(np.float32); a[a > 100] = 0
+        out = []
+        for f, D in Ds:
+            W, E, S, N = D['bb']; nx, ny = D['nx'], D['ny']
+            dst = np.zeros((ny, nx), np.float32)
+            reproject(a, dst, src_transform=src.transform, src_crs=src.crs, dst_transform=from_bounds(W, S, E, N, nx, ny), dst_crs='EPSG:4326',
+                      resampling=Resampling.average, src_nodata=None, dst_nodata=None)
+            D['imp'] = base64.b64encode(np.clip(np.round(dst), 0, 100).astype(np.uint8).tobytes()).decode()
+            json.dump(D, open(f, 'w'), separators=(',', ':'))
+            out.append(float(dst.mean()))
+        print(gid, len(Ds), 'grids, county mean paved %.1f%%' % out[[os.path.basename(f) for f, D in Ds].index('county.json')], flush=True)
