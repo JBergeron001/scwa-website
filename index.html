@@ -50,7 +50,7 @@ nav.primary a.navcert{color:var(--green);box-shadow:inset 0 -3px 0 var(--gold)}
 .hdr-cta .btn{padding:10px 18px;font-size:14.5px}
 .menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:700 14px var(--sans);color:var(--navy)}
 @media(max-width:1260px){nav.primary,.hdr-cta .sup{display:none}.menu-btn{display:block;margin-left:10px}.hdr-cta{margin-left:auto}.util .wrap{justify-content:center}}
-@media(max-width:560px){.util{display:none}.brand small{display:none}.brand img{width:42px;height:42px}.brand b{font-size:15px}.hdr-cta .btn{padding:9px 13px;font-size:13.5px}.menu-btn{padding:8px 10px}.announce{font-size:13px}.mainbar .wrap{gap:10px;padding-left:14px;padding-right:14px}}
+@media(max-width:560px){.util{display:none}.brand small{display:none}.brand img{width:42px;height:42px}.brand b{font-size:15px;white-space:normal;max-width:120px}.hdr-cta .btn{padding:9px 13px;font-size:13.5px}.menu-btn{padding:8px 10px}.announce{font-size:13px}.mainbar .wrap{gap:10px;padding-left:14px;padding-right:14px}}
 .drawer{display:none;border-top:1px solid var(--line);padding:10px 28px 18px}
 .drawer.open{display:grid;gap:4px}.drawer a{text-decoration:none;font-weight:700;padding:10px 4px;border-bottom:1px solid #f0f2f4;color:var(--ink)}
 /* hero */
@@ -144,6 +144,16 @@ section{padding:96px 0}
 .strip img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.strip figure:hover img{transform:scale(1.06)}
 .strip figcaption{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(11,37,69,.78);color:#fff;font-size:13px;font-weight:600;padding:7px 10px;border-radius:8px}
 @media(max-width:900px){.strip{grid-template-columns:1fr 1fr}.strip figure{height:220px}.strip figure:first-child{grid-column:1/-1}}
+/* credential extras */
+.credx{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:22px}
+@media(max-width:860px){.credx{grid-template-columns:1fr}}
+.cx{display:flex;flex-direction:column;gap:8px;border-radius:16px;padding:24px 26px;text-decoration:none;background:#fff;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
+.cx:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.cx.emp{background:linear-gradient(140deg,#0d6b56,#0a5747);color:#fff;border:0}
+.cxk{font:800 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--green-2)}.cx.emp .cxk{color:var(--gold)}
+.cx h3{font-size:23px;color:var(--navy)}.cx.emp h3{color:#fff}
+.cx p{margin:0;font-size:15px;color:var(--ink-soft)}.cx.emp p{color:#dcefe7}
+.cxb{margin-top:6px;font-weight:800;color:var(--green)}.cx.emp .cxb{color:var(--gold)}
 /* news */
 .news{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 @media(max-width:980px){.news{grid-template-columns:1fr 1fr}}@media(max-width:620px){.news{grid-template-columns:1fr}}
@@ -283,8 +293,12 @@ footer a{color:#b9c6d8;text-decoration:none;display:block;padding:4px 0}footer a
       <a class="cred reveal" href="certifications.html" style="--c:#b98d22;--c2:#f6e8c4;text-decoration:none"><div class="ph"><img src="images/home/field/gi-zoo-raingarden-2.jpg" alt="Flowering rain gardens beside a crosswalk" loading="lazy"></div><span class="badge">CGIMM</span><h3>Green Infrastructure Maintenance and Management</h3><p>For facility managers, public works and MS4 staff who keep green infrastructure working for decades.</p><div class="meta"><span class="price">$249</span><span class="hrs">More than 30 hours</span></div></a>
       <a class="cred reveal" href="certifications.html" style="--c:#5b47a8;--c2:#e3ddf5;text-decoration:none"><div class="ph"><img src="images/home/field/field-survey.jpg" alt="Field technician surveying a stormwater site with a level" loading="lazy"></div><span class="badge">CMGI</span><h3>Master of Green Infrastructure</h3><p>The capstone credential for professionals who hold all three and lead programs across the full life cycle.</p><div class="meta"><span class="price">$299</span><span class="hrs">More than 30 hours</span></div></a>
     </div>
-    <div class="bundle reveal"><div><h3>All four credentials for $899</h3><p>More than 120 hours of training. Self-paced online, your place saved in your account, and open-book final exams that test applied knowledge.</p></div><a class="btn btn-gold arrow" href="enroll.html">Get the complete package</a></div>
-    <div class="cred-foot"><span>Need your employer to pay? <a href="approval.html">Build an approval request in one minute →</a></span><span><a href="get-certified.html">Why get certified →</a></span><span><a href="login.html">Already enrolled? Sign in →</a></span></div>
+    <div class="bundle reveal"><div><h3>All four credentials for $899</h3><p>More than 120 hours of training. Self-paced online, your place saved in your account, and open-book final exams that test applied knowledge.</p></div><a class="btn btn-gold arrow" href="enroll.html?bundle=true">Get the complete package</a></div>
+    <div class="credx">
+      <a class="cx emp reveal" href="approval.html"><span class="cxk">Free tool · Ask my employer to pay</span><h3>Most employers say yes. We write the request for you.</h3><p>Pick your job title and credential. We write a tailored letter for your manager covering why it matters for your role, what it costs and what your organization gets back. Email it, copy it, or print it as a PDF.</p><span class="cxb">Build my approval request →</span></a>
+      <a class="cx reveal" href="certifications.html#who"><span class="cxk">Who should get certified</span><h3>More than 50 job titles in 8 professional sectors.</h3><p>Engineers, landscape architects, contractors, inspectors, MS4 staff, public works, facility managers, developers, scientists, educators and more. See where you fit and which credential to start with.</p><span class="cxb">See all job titles →</span></a>
+    </div>
+    <div class="cred-foot"><span><a href="certifications.html">Compare all four credentials →</a></span><span><a href="get-certified.html">Why get certified →</a></span><span><a href="login.html">Already enrolled? Sign in →</a></span></div>
   </div>
 </section>
 
