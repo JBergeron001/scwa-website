@@ -127,6 +127,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em
 .toast[hidden]{display:none}
 #printSheet{display:none}
 @media print{@page{size:landscape;margin:.35in}body>*:not(#printSheet){display:none!important}#printSheet{display:block!important;width:100%;height:auto}}
+.clock{position:absolute;z-index:12;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));background:#0b3d91;color:#fff;font:700 12.5px var(--sans);padding:3px 8px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.3);white-space:nowrap}
+.clock small{font-weight:500;opacity:.85;margin-left:4px}
+.clock[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -144,6 +147,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em
         <div class="loading" id="loading">Building the 3D terrain...</div>
         <div class="cap" id="cap"><b id="capName">-</b><span id="capSub"></span></div>
         <div class="tip" id="tip" hidden></div>
+        <div class="clock" id="clock" hidden></div>
         <div class="hint" id="hint">Click the map to turn on zoom</div>
         <button class="stbtn" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg><span id="backName">Whole county</span></button>
         <button class="stbtn" id="reset" title="Reset the view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset view</button>
@@ -342,7 +346,7 @@ function build(D,kind){
     else{e.className='lab '+o.type+(o.type==='road'&&/^I-/.test(o.t)?' i':'');e.textContent=o.t}
     e.style.display='none';stage.appendChild(e);
     return{e,k:Math.round(o.v*(NY-1))*NX+Math.round(o.u*(NX-1)),type:o.type,cat:o.cat}});
-  const T={kind,D,NX,NY,N,pos,cs,group,top,labs,flow,fg,fp,fs,FN,down,inC,cls,key,S,H,hov:0,sel:0,lo,hi,cm:null,ff:FF,
+  const T={kind,D,NX,NY,N,pos,cs,group,top,labs,flow,fg,fp,fs,FN,down,inC,cls,key,S,H,RD,hov:0,sel:0,lo,hi,cm:null,ff:FF,
     bb:[minx,maxx,minz,maxz],cx:sx/n,cz:sz/n,ext:Math.max(maxx-minx,maxz-minz),
     recolor(){for(let k=0;k<N;k++){tmp.setRGB(base[k*3],base[k*3+1],base[k*3+2]);const c=cls(k),wet=c===1||c===2||c===3;
       const kv=key(k);if(inC(k)&&c!==1&&c!==2){const tc=tintOf(kv);if(tc)tmp.lerp(tc,.18)}
@@ -387,7 +391,13 @@ function flowField(T){if(T.ff)return T.ff;const {NX,NY,N,inC,cls,H}=T;
 let _dt=null;
 function dropTex(){if(_dt)return _dt;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
   r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return _dt=new THREE.CanvasTexture(c)}
-function clearTrace(){if(!trace)return;const T=trace.T;T.group.remove(trace.pts,trace.trail);trace.pts.geometry.dispose();trace.trail.geometry.dispose();T.cm=null;T.recolor();trace=null;$('story').hidden=true}
+// 0 = natural (woods, grass, parks, farmland), 1 = built-up (inside city limits with dense streets)
+function urbanIndex(T){if(T.urb)return T.urb;const {NX,NY,N,RD}=T,U=new Float32Array(N);if(!RD)return T.urb=U;
+  const road=new Uint8Array(N);for(let k=0;k<N;k++)road[k]=(RD[k]&3)?1:0;
+  for(let i=2;i<NY-2;i++)for(let j=2;j<NX-2;j++){const k=i*NX+j;let r=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)r+=road[k+a*NX+b];
+    let u=0.45*((RD[k]>>6)&1)+Math.min(1,r/6)*0.6;if((RD[k]>>4)&1)u*=0.25;U[k]=Math.min(1,u)}
+  return T.urb=U}
+function clearTrace(){if(!trace)return;const T=trace.T;T.group.remove(trace.pts,trace.trail);trace.pts.geometry.dispose();trace.trail.geometry.dispose();T.cm=null;T.recolor();trace=null;$('story').hidden=true;$('clock').hidden=true}
 function startTrace(T,k0){if(k0<0||!T.inC(k0))return;clearTrace();const {to,acc,out}=flowField(T),{NX,N}=T,cellA=T.D.cellkm*T.D.cellkm;
   // the neighborhood drainage area: everything upstream of the first point below here that drains about 100 acres
   let p=k0,guard=0;while(!out[p]&&acc[p]*cellA<0.4&&to[p]>=0&&guard++<4000)p=to[p];
@@ -404,8 +414,27 @@ function startTrace(T,k0){if(k0<0||!T.inC(k0))return;clearTrace();const {to,acc,
   const tg=tp.length>1?new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp),Math.max(8,tp.length*2),.16,6,false):new THREE.BufferGeometry();
   const trail=new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:'#64b5f6',transparent:true,opacity:.6,depthTest:false}));trail.renderOrder=5;if(tg.index)tg.setDrawRange(0,0);
   T.group.add(trail,pts);
+  // Travel time (NRCS TR-55 velocity method, typical 2-year storm of about 3.5 inches). Speed depends on
+  // slope (steeper is faster) and land cover (paved, built-up land is faster; woods, grass and parks are slower):
+  // sheet flow for the first 100 ft, shallow concentrated flow over the ground, then creek or storm-sewer flow.
+  const U=urbanIndex(T),cm2=T.D.cellkm*1000;
+  const slopeAt=k=>{let a=k,b=k,n=0;for(;n<4&&to[b]>=0&&!out[b];n++)b=to[b];return Math.max(.0005,(T.elevAt(a)-T.elevAt(b))/Math.max(cm2,n*cm2))};
+  const velAt=k=>{const A=acc[k]*cellA,u=U[k],sl=slopeAt(k);let v;
+    if(A<(u>.5?0.06:0.25)&&T.cls(k)!==1)v=((10*(1-u)+20.33*u)*Math.sqrt(sl))*0.3048;        // shallow flow: woods/grass vs paved
+    else{const n=0.05*(1-u)+0.02*u,Rh=Math.min(4,0.35*Math.pow(A,0.33));v=Math.pow(Rh,2/3)*Math.sqrt(sl)/n}  // creek vs concrete channel/storm sewer
+    return Math.max(0.08,Math.min(3.5,v))};
+  const cum=new Float32Array(path.length),pv=new Float32Array(path.length);let sheet=30;
+  for(let q=1;q<path.length;q++){const a=path[q-1],c=path[q],dg=((a%NX)!==(c%NX))&&(((a/NX)|0)!==((c/NX)|0));
+    let L=cm2*(dg?1.414:1),t=0;const u=U[a],sl=slopeAt(a);
+    if(sheet>0){const Ls=Math.min(sheet,L),nS=0.3*(1-u)+0.011*u;t+=0.007*Math.pow(nS*Ls*3.281,0.8)/(Math.sqrt(3.5)*Math.pow(sl,0.4));sheet-=Ls;L-=Ls}
+    const v=velAt(c);pv[q]=v;const chan=acc[c]*cellA>=0.25;if(L>0)t+=L*(chan?1.2:1)/v/3600;cum[q]=cum[q-1]+t}
+  pv[0]=pv[1]||.5;
+  const vs=[...pv].sort((x,y)=>x-y),vRef=vs[vs.length>>1]||.5,vmemo=new Map(),vfac=k=>{let f=vmemo.get(k);if(f===undefined){f=Math.max(.25,Math.min(3,velAt(k)/vRef));vmemo.set(k,f)}return f};
   const steps=path.length,spd=Math.max(30,steps/7);
-  trace={T,pts,arr,parts,to,out,trail,total:tg.index?tg.index.count:0,path,speed:spd,t0:performance.now(),dur:steps/spd+2.5};
+  trace={T,pts,arr,parts,to,out,trail,total:tg.index?tg.index.count:0,path,cum,vfac,speed:spd,t0:performance.now(),dur:steps/spd+2.5};
+  const fmtT=h=>{const m=Math.round(h*60);if(m<1)return'less than a minute';if(m<60)return`about ${m} minute${m===1?'':'s'}`;const hh=Math.floor(m/60),mm=m%60;
+    if(h>=48)return`about ${Math.round(h)} hours (${(h/24).toFixed(1)} days)`;return`about ${hh} hour${hh===1?'':'s'}${mm?` ${mm} minute${mm===1?'':'s'}`:''}`};
+  const TT=cum[cum.length-1];
   // the story, in plain words
   let creek='',ci=-1;for(let q=0;q<path.length;q++){const nm=T.creekAt(path[q]);if(nm){creek=nm;ci=q;break}}
   let end='';for(let q=path.length-1;q>=Math.max(0,path.length-12);q--){const nm=T.creekAt(path[q]);if(nm){end=nm;break}}
@@ -420,6 +449,7 @@ function startTrace(T,k0){if(k0<0||!T.inC(k0))return;clearTrace();const {to,acc,
   if(T.kind==='county'){const gi=T.key(k0);if(gi&&out[last]){s+=' It leaves the county here and keeps going downstream.';const D=T.D,[w0,e0,s0,n0]=D.bb,ii=(k0/T.NX)|0,jj=k0%T.NX;
       follow={code:COUNTY.groups[gi-1][0],lon:w0+(jj+.5)*(e0-w0)/T.NX,lat:n0-(ii+.5)*(n0-s0)/T.NY}}}
   else{const g=COUNTY.groups[view.id-1];s+=` It keeps going until it leaves the ${g?g[1]+' watershed':'watershed'} at its outlet, the end of the watershed.`}
+  s+=` Travel time from this spot to ${T.kind==='county'?'where it leaves the map':'the watershed outlet'}: ${fmtT(TT)}, estimated for a typical 2-year storm. The clock on the map counts it as the water moves: faster on steep and paved, built-up ground, slower on flat ground, woods, grass and parks.`;
   s+=` The blue-tinted patch is the land that drains to the same spot, about ${acres.toLocaleString()} acres.`;
   if(shed)s+=` You are in the ${shed[1]} subwatershed.`;
   $('stext').textContent=s;$('story').hidden=false;
@@ -428,12 +458,16 @@ function stepTrace(){const tr=trace,T=tr.T,pn=performance.now(),now=(pn-tr.t0)/1
   if(now>tr.dur+1.2){tr.t0=performance.now();for(const q of tr.parts){q.k=q.k0;q.t=0}tr.lead=0}
   const adv=rdt*tr.speed;let lead=0;
   tr.parts.forEach((q,i)=>{if(now<q.delay){tr.arr[i*3+1]=-999;return}
-    q.t+=adv;while(q.t>=1){q.t-=1;const n=tr.to[q.k];if(n>=0&&!tr.out[q.k])q.k=n;else{q.t=0;break}}
+    q.t+=adv*(tr.vfac?tr.vfac(q.k):1);while(q.t>=1){q.t-=1;const n=tr.to[q.k];if(n>=0&&!tr.out[q.k])q.k=n;else{q.t=0;break}}
     const n=tr.to[q.k]>=0&&!tr.out[q.k]?tr.to[q.k]:q.k,P=T.pos,f=q.t,sp=.75;
     tr.arr[i*3]=P[q.k*3]+(P[n*3]-P[q.k*3])*f+q.jx*sp;tr.arr[i*3+1]=P[q.k*3+1]+(P[n*3+1]-P[q.k*3+1])*f+.35;tr.arr[i*3+2]=P[q.k*3+2]+(P[n*3+2]-P[q.k*3+2])*f+q.jz*sp;
     if(i<40){const pi=tr.path.indexOf(q.k);if(pi>lead)lead=pi}});
   tr.pts.geometry.attributes.position.needsUpdate=true;
-  if(tr.total){const frac=Math.max(tr.lead||0,lead/Math.max(1,tr.path.length-1));tr.lead=frac;tr.trail.geometry.setDrawRange(0,Math.floor(tr.total*frac/6)*6)}}
+  const frac=Math.max(tr.lead||0,lead/Math.max(1,tr.path.length-1));tr.lead=frac;if(tr.total)tr.trail.geometry.setDrawRange(0,Math.floor(tr.total*frac/6)*6);
+  const li=Math.min(tr.path.length-1,Math.round(frac*(tr.path.length-1))),kc=tr.path[li],hh=tr.cum[li],m=Math.round(hh*60);
+  v3.set(T.pos[kc*3],T.pos[kc*3+1]+.4,T.pos[kc*3+2]).project(cam);const ck=$('clock');
+  if(v3.z<1){ck.hidden=false;ck.style.left=((v3.x+1)/2*stage.clientWidth)+'px';ck.style.top=((1-v3.y)/2*stage.clientHeight)+'px';
+    ck.innerHTML='⏱ '+(m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min')+(hh>=48?'<small>'+(hh/24).toFixed(1)+' days</small>':'')}else ck.hidden=true}
 $('sclose').onclick=clearTrace;
 
 // ------------------------------------------------------------------ camera
