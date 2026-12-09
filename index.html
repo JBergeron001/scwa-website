@@ -119,6 +119,8 @@ section{padding:96px 0}
 @media(max-width:1000px){.cgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.cgrid{grid-template-columns:1fr}}
 .cred{background:#fff;border-radius:16px;padding:26px 22px;border:1px solid var(--line);display:flex;flex-direction:column;position:relative;overflow:hidden}
 .cred::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--c)}
+.cred .ph{margin:-26px -22px 18px;height:150px;overflow:hidden}.cred .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.cred:hover .ph img{transform:scale(1.05)}
+.cred .badge{margin-top:-55px;position:relative;border:4px solid #fff}
 .badge{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0%,var(--c2) 70%);box-shadow:inset 0 0 0 3px var(--c),0 6px 16px rgba(0,0,0,.12);font:800 15px var(--sans);color:var(--c);letter-spacing:.02em;margin-bottom:16px}
 .cred h3{font-size:21px;color:var(--navy);margin-bottom:8px}
 .cred p{font-size:14.5px;color:var(--ink-soft);margin:0 0 14px}
@@ -129,6 +131,13 @@ section{padding:96px 0}
 @media(max-width:760px){.bundle{grid-template-columns:1fr}}
 .cred-foot{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:22px;font-size:15px;color:var(--ink-soft)}
 .cred-foot a{font-weight:700;color:var(--green)}
+/* field strip */
+.field{padding:80px 0 30px;background:#fff}
+.strip{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 1fr;gap:10px;padding:0 10px}
+.strip figure{margin:0;position:relative;height:300px;overflow:hidden;border-radius:12px}
+.strip img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.strip figure:hover img{transform:scale(1.06)}
+.strip figcaption{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(11,37,69,.78);color:#fff;font-size:13px;font-weight:600;padding:7px 10px;border-radius:8px}
+@media(max-width:900px){.strip{grid-template-columns:1fr 1fr}.strip figure{height:220px}.strip figure:first-child{grid-column:1/-1}}
 /* news */
 .news{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 @media(max-width:980px){.news{grid-template-columns:1fr 1fr}}@media(max-width:620px){.news{grid-template-columns:1fr}}
@@ -216,11 +225,11 @@ footer a{color:#b9c6d8;text-decoration:none;display:block;padding:4px 0}footer a
       <a href="#serve">Who We Serve</a>
       <a href="#support">Get Involved</a>
     </nav>
-    <div class="hdr-cta"><a class="btn btn-green enroll" href="register.html">Enroll</a><a class="btn btn-gold" href="#support">Donate</a></div>
+    <div class="hdr-cta"><a class="btn btn-green enroll" href="register.html">Enroll</a><a class="btn btn-gold" href="#support">Support Us</a></div>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer">Menu</button>
   </div>
   <div class="drawer" id="drawer">
-    <a href="about.html">About</a><a href="resources.html">Free Resources Hub</a><a href="watershed-maps.html">3D Watershed Maps</a><a href="certifications.html">Certifications</a><a href="#serve">Who We Serve</a><a href="#subscribe">Subscribe</a><a href="#support">Donate</a><a href="login.html">Sign in</a><a href="register.html">Enroll</a>
+    <a href="about.html">About</a><a href="resources.html">Free Resources Hub</a><a href="watershed-maps.html">3D Watershed Maps</a><a href="certifications.html">Certifications</a><a href="#serve">Who We Serve</a><a href="#subscribe">Subscribe</a><a href="#support">Support Us</a><a href="login.html">Sign in</a><a href="register.html">Enroll</a>
   </div></div>
 </header>
 
@@ -288,13 +297,24 @@ footer a{color:#b9c6d8;text-decoration:none;display:block;padding:4px 0}footer a
   <div class="wrap">
     <div class="head reveal"><span class="eyebrow">Professional credentials</span><h2>Earn them one at a time. Collect all four.</h2><p>You may call it stormwater BMPs. We call it green infrastructure, and it is much more. Each self-paced credential takes more than 30 hours and counts toward the PDHs, PDUs, CEUs and CM credits your other licenses require (check your credentialing body's rules).</p></div>
     <div class="cgrid">
-      <a class="cred reveal" href="certifications.html" style="--c:#0d6b56;--c2:#cdeedd;text-decoration:none"><span class="badge">CGIPD</span><h3>Green Infrastructure Planning and Design</h3><p>For engineers, planners, landscape architects and reviewers who site, size and design green infrastructure.</p><div class="meta"><span class="price">$249</span><span class="hrs">More than 30 hours</span></div></a>
-      <a class="cred reveal" href="certifications.html" style="--c:#1d6fa5;--c2:#d4e7f5;text-decoration:none"><span class="badge">CGIIC</span><h3>Green Infrastructure Installation and Construction</h3><p>For contractors, inspectors and construction managers who build it right the first time.</p><div class="meta"><span class="price">$249</span><span class="hrs">More than 30 hours</span></div></a>
-      <a class="cred reveal" href="certifications.html" style="--c:#b98d22;--c2:#f6e8c4;text-decoration:none"><span class="badge">CGIMM</span><h3>Green Infrastructure Maintenance and Management</h3><p>For facility managers, public works and MS4 staff who keep green infrastructure working for decades.</p><div class="meta"><span class="price">$249</span><span class="hrs">More than 30 hours</span></div></a>
-      <a class="cred reveal" href="certifications.html" style="--c:#5b47a8;--c2:#e3ddf5;text-decoration:none"><span class="badge">CMGI</span><h3>Master of Green Infrastructure</h3><p>The capstone credential for professionals who hold all three and lead programs across the full life cycle.</p><div class="meta"><span class="price">$299</span><span class="hrs">More than 30 hours</span></div></a>
+      <a class="cred reveal" href="certifications.html" style="--c:#0d6b56;--c2:#cdeedd;text-decoration:none"><div class="ph"><img src="images/home/field/gi-pavers-bioswale.jpg" alt="Permeable pavers and a planted bioswale along a modern building" loading="lazy"></div><span class="badge">CGIPD</span><h3>Green Infrastructure Planning and Design</h3><p>For engineers, planners, landscape architects and reviewers who site, size and design green infrastructure.</p><div class="meta"><span class="price">$249</span><span class="hrs">More than 30 hours</span></div></a>
+      <a class="cred reveal" href="certifications.html" style="--c:#1d6fa5;--c2:#d4e7f5;text-decoration:none"><div class="ph"><img src="images/home/field/build-excavator.jpg" alt="Excavator and skid steer building a stormwater basin" loading="lazy"></div><span class="badge">CGIIC</span><h3>Green Infrastructure Installation and Construction</h3><p>For contractors, inspectors and construction managers who build it right the first time.</p><div class="meta"><span class="price">$249</span><span class="hrs">More than 30 hours</span></div></a>
+      <a class="cred reveal" href="certifications.html" style="--c:#b98d22;--c2:#f6e8c4;text-decoration:none"><div class="ph"><img src="images/home/field/gi-zoo-raingarden-2.jpg" alt="Flowering rain gardens beside a crosswalk" loading="lazy"></div><span class="badge">CGIMM</span><h3>Green Infrastructure Maintenance and Management</h3><p>For facility managers, public works and MS4 staff who keep green infrastructure working for decades.</p><div class="meta"><span class="price">$249</span><span class="hrs">More than 30 hours</span></div></a>
+      <a class="cred reveal" href="certifications.html" style="--c:#5b47a8;--c2:#e3ddf5;text-decoration:none"><div class="ph"><img src="images/home/field/field-survey.jpg" alt="Field technician surveying a stormwater site with a level" loading="lazy"></div><span class="badge">CMGI</span><h3>Master of Green Infrastructure</h3><p>The capstone credential for professionals who hold all three and lead programs across the full life cycle.</p><div class="meta"><span class="price">$299</span><span class="hrs">More than 30 hours</span></div></a>
     </div>
     <div class="bundle reveal"><div><h3>All four credentials for $899</h3><p>More than 120 hours of training. Self-paced online, your place saved in your account, and open-book final exams that test applied knowledge.</p></div><a class="btn btn-gold arrow" href="enroll.html">Get the complete package</a></div>
     <div class="cred-foot"><span>Need your employer to pay? <a href="approval.html">Build an approval request in one minute →</a></span><span><a href="get-certified.html">Why get certified →</a></span><span><a href="login.html">Already enrolled? Sign in →</a></span></div>
+  </div>
+</section>
+
+<section class="field" aria-label="Green infrastructure in the field">
+  <div class="wrap"><div class="head reveal" style="margin-bottom:26px"><span class="eyebrow">In the field</span><h2>Real projects. Real places. Real results.</h2><p>Green infrastructure across Mid-America, photographed in the field by our team.</p></div></div>
+  <div class="strip">
+    <figure><img src="images/home/field/gi-raingarden-sign.jpg" alt="A rain garden with a teaching sign explaining how it works" loading="lazy"><figcaption>Rain garden with public education sign</figcaption></figure>
+    <figure><img src="images/home/field/gi-natives-1.jpg" alt="Native black-eyed Susans and grasses in a bioretention planting" loading="lazy"><figcaption>Native plantings that soak up runoff</figcaption></figure>
+    <figure><img src="images/home/field/gi-bioswale-walk.jpg" alt="Planted bioswale along a sidewalk and building" loading="lazy"><figcaption>Bioswale along a city sidewalk</figcaption></figure>
+    <figure><img src="images/home/field/build-bioretention.jpg" alt="A bioretention cell under construction with rock and underdrain" loading="lazy"><figcaption>Bioretention under construction</figcaption></figure>
+    <figure><img src="images/home/field/gi-zoo-raingarden-1.jpg" alt="Rain garden planted along a walkway and parking area" loading="lazy"><figcaption>Rain gardens that treat parking-lot runoff</figcaption></figure>
   </div>
 </section>
 
@@ -349,15 +369,15 @@ footer a{color:#b9c6d8;text-decoration:none;display:block;padding:4px 0}footer a
 <section class="support" id="support">
   <img class="bg" src="images/home/hero-upper-mississippi.jpg" alt="" loading="lazy">
   <div class="wrap reveal">
-    <span class="eyebrow light">Support our work</span>
+    <span class="eyebrow light">Support our work · Giving opens soon</span>
     <h2>Help keep these tools free for every community.</h2>
-    <p>Your support funds new county maps, free guidance for small towns and refresher training for the people who keep stormwater systems working.</p>
+    <p>Mid-America Watershed.Org is becoming a nonprofit organization. When that transition is complete, you will be able to give directly to fund new county maps, free guidance for small towns and training for the people who keep stormwater systems working.</p>
     <div class="gives">
-      <div class="give"><b>Map a county</b><span>Help bring free 3D watershed maps to a community that asks for one.</span></div>
-      <div class="give"><b>Train a professional</b><span>Help sponsor a credential for public works staff in a small town.</span></div>
-      <div class="give"><b>Build free guidance</b><span>Help publish model ordinances and asset-reporting guides for local governments.</span></div>
+      <div class="give"><b>Map a county</b><span>Bring free 3D watershed maps to a community that asks for one.</span></div>
+      <div class="give"><b>Train a professional</b><span>Sponsor a credential for public works staff in a small town.</span></div>
+      <div class="give"><b>Build free guidance</b><span>Publish model ordinances and asset-reporting guides for local governments.</span></div>
     </div>
-    <a class="btn btn-gold arrow" href="mailto:admin@midamericawatershed.org?subject=Supporting%20Mid-America%20Watershed.Org">Give to Mid-America Watershed.Org</a>
+    <a class="btn btn-gold arrow" href="#subscribe">Notify me when giving opens</a>
     <p style="font-size:14.5px;margin-top:18px;color:#b8c8db">Partners, sponsors and agencies: <a href="contact.html" style="color:#fff;font-weight:700">talk with us about working together</a>.</p>
   </div>
 </section>
@@ -374,9 +394,9 @@ footer a{color:#b9c6d8;text-decoration:none;display:block;padding:4px 0}footer a
       <div><h4>Learn</h4><a href="certifications.html">Certifications</a><a href="get-certified.html">Why get certified</a><a href="approval.html">Ask my employer to pay</a><a href="enroll.html">Enroll</a><a href="login.html">Sign in</a></div>
       <div><h4>Free resources</h4><a href="resources.html">Resources Hub</a><a href="watershed-maps.html">3D Watershed Maps</a><a href="mississippi-watershed.html">Mississippi River Basin</a><a href="gist.html">GIST tool</a><a href="mw1.html">MW-1 Standard</a></div>
       <div><h4>Organization</h4><a href="about.html">About us</a><a href="#serve">Who we serve</a><a href="#news">What's new</a><a href="contact.html">Contact</a></div>
-      <div><h4>Get involved</h4><a href="#subscribe">Subscribe</a><a href="#support">Donate</a><a href="contact.html">Partner with us</a><a href="watershed-maps.html#locator">Request a county map</a></div>
+      <div><h4>Get involved</h4><a href="#subscribe">Subscribe</a><a href="#support">Support us</a><a href="contact.html">Partner with us</a><a href="watershed-maps.html#locator">Request a county map</a></div>
     </div>
-    <div class="legal"><span>© <span id="yr">2026</span> Mid-America Watershed.Org. All rights reserved.</span><span>Photos: Unsplash. Map data: USGS, U.S. Census Bureau, NLCD, OpenStreetMap contributors.</span></div>
+    <div class="legal"><span>© <span id="yr">2026</span> Mid-America Watershed.Org. All rights reserved.</span><span>Photos: Mid-America Watershed.Org field photos and Unsplash. Map data: USGS, U.S. Census Bureau, NLCD, OpenStreetMap contributors.</span></div>
   </div>
 </footer>
 
