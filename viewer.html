@@ -13,10 +13,13 @@
     --gold: #c9a84c; --text: #1a1a18; --text-muted: #5a5a55;
     --border: #d4d4c8; --white: #fafaf7; --bg: #f4f4ef;
   }
-  body { font-family: 'DM Sans', sans-serif; background: #1a1a18; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  html, body { height: 100%; }
+  body { font-family: 'DM Sans', sans-serif; background: #1a1a18; color: var(--text); height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
   /* TOP BAR */
-  .top-bar { background: var(--green-dark); padding: 0 1.5rem; height: 56px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .top-bar { background: var(--green-dark); padding: 0 1.5rem; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-shrink: 0; }
+  .top-bar-left { min-width: 0; }
+  .viewer-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .top-bar-left { display: flex; align-items: center; gap: 1rem; }
   .back-btn { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem; }
   .back-btn:hover { color: #fff; }
@@ -30,13 +33,13 @@
 
   /* FULLSCREEN MODE */
   .viewer-fullscreen { position: fixed !important; inset: 0 !important; z-index: 9999 !important; background: #000 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; }
-  .viewer-fullscreen .slide-window { max-width: 100% !important; width: 100vw !important; border-radius: 0 !important; box-shadow: none !important; }
-  .viewer-fullscreen .slide-image-wrap { padding-top: calc(100vh - 120px) !important; max-height: calc(100vh - 120px) !important; }
-  .viewer-fullscreen .nav-buttons { position: fixed !important; bottom: 1rem !important; left: 50% !important; transform: translateX(-50%) !important; z-index: 10000 !important; }
+  .viewer-fullscreen .slide-window { border-radius: 0 !important; box-shadow: none !important; }
+  .slide-area:fullscreen { background: #000; }
+  .viewer-fullscreen .nav-buttons { z-index: 10000 !important; }
   .slide-counter { font-size: 0.82rem; color: rgba(255,255,255,0.5); font-family: monospace; }
 
   /* LAYOUT */
-  .viewer-body { display: flex; flex: 1; overflow: hidden; }
+  .viewer-body { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 
   /* SIDEBAR */
   .sidebar { width: 220px; background: #111110; flex-shrink: 0; overflow-y: auto; padding: 1rem 0; }
@@ -51,10 +54,11 @@
   .status-locked { background: rgba(255,255,255,0.2); }
 
   /* SLIDE AREA */
-  .slide-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; overflow: hidden; }
+  .slide-area { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: 1.5rem; overflow: auto; }
+  #viewerContent { flex-shrink: 0; }
 
   /* SLIDE WINDOW */
-  .slide-window { background: #fff; border-radius: 10px; width: 100%; max-width: 900px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; position: relative; }
+  .slide-window { background: #fff; border-radius: 10px; width: 100%; max-width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; position: relative; }
 
   /* SLIDE IMAGE */
   .slide-image-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #f0f0f0; }
@@ -92,6 +96,23 @@
   @media (max-width: 768px) {
     .sidebar { display: none; }
     .slide-area { padding: 1rem; }
+  }
+  /* Zoomed-in browsers, display scaling and small windows */
+  .read-aloud-btn, .fullscreen-btn, .back-btn { white-space: nowrap; }
+  .slide-footer { gap: 0.75rem; }
+  @media (max-width: 720px) {
+    .top-bar { padding: 0 0.75rem; }
+    .slide-num { display: none; }
+    .read-aloud-btn, .fullscreen-btn { padding: 0.35rem 0.6rem; }
+    .slide-counter { display: none; }
+  }
+  @media (max-height: 520px) {
+    .top-bar { min-height: 44px; }
+    .slide-area { padding: 0.5rem 1rem; }
+    .slide-footer { padding: 0.4rem 1rem; }
+    .nav-buttons { margin-top: 0.6rem; }
+    .nav-btn { padding: 0.45rem 1.1rem; }
+    .quiz-prompt { padding: 0.5rem 0.9rem; margin: 0 0.75rem 0.5rem; font-size: 0.8rem; }
   }
 </style>
 </head>
@@ -524,6 +545,7 @@ function renderSlide() {
   }
 
   scheduleSave();
+  requestAnimationFrame(fitSlide);
 }
 
 function onImageLoad() {
@@ -594,6 +616,35 @@ async function saveProgress() {
   } catch(e) { console.error('Save error:', e); }
 }
 
+// FIT SLIDE TO SCREEN
+// Sizes the slide so the whole slide, its footer and the Previous/Next buttons fit in the
+// window at any browser zoom, display scaling (125%, 150%...) or window size.
+function fitSlide() {
+  const area = document.querySelector('.slide-area');
+  const content = document.getElementById('viewerContent');
+  const win = document.getElementById('slideWindow');
+  if (!area || !content || !win || content.style.display === 'none') return;
+  const cs = getComputedStyle(area);
+  const availW = area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const imgWrap = win.querySelector('.slide-image-wrap');
+  // Everything except the slide picture itself: footer, quiz notice, buttons and gaps
+  const extras = (content.offsetHeight - (imgWrap ? imgWrap.offsetHeight : 0)) + 4;
+  const maxByHeight = Math.max(160, (availH - extras) * 16 / 9);
+  const cap = area.classList.contains('viewer-fullscreen') || document.fullscreenElement === area ? 1600 : 1200;
+  const width = Math.floor(Math.min(cap, availW, maxByHeight));
+  content.style.maxWidth = width + 'px';
+  content.style.width = width + 'px';
+}
+window.addEventListener('resize', () => requestAnimationFrame(fitSlide));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => requestAnimationFrame(fitSlide));
+if (window.ResizeObserver) {
+  window.addEventListener('DOMContentLoaded', () => {
+    const area = document.querySelector('.slide-area');
+    if (area) new ResizeObserver(() => requestAnimationFrame(fitSlide)).observe(area);
+  });
+}
+
 // FULLSCREEN
 let isFullscreen = false;
 
@@ -629,15 +680,18 @@ function toggleFullscreen() {
 function applyCustomFullscreen(el, btn) {
   el.classList.add('viewer-fullscreen');
   document.body.style.overflow = 'hidden';
+  requestAnimationFrame(fitSlide);
 }
 
 function removeCustomFullscreen(el, btn) {
   el.classList.remove('viewer-fullscreen');
   document.body.style.overflow = '';
+  requestAnimationFrame(fitSlide);
 }
 
 // Handle native fullscreen exit via Escape key
 document.addEventListener('fullscreenchange', () => {
+  requestAnimationFrame(fitSlide);
   if (!document.fullscreenElement) {
     const slideArea = document.querySelector('.slide-area');
     const btn = document.getElementById('fullscreenBtn');

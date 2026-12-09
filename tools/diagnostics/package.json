@@ -1,0 +1,9 @@
+{
+  "name": "site-diagnostics",
+  "private": true,
+  "description": "Routine health checks for midamericawatershed.org",
+  "dependencies": {
+    "@supabase/supabase-js": "^2",
+    "playwright": "1.49.1"
+  }
+}

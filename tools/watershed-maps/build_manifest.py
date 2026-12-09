@@ -5,7 +5,7 @@ import sys, os, json, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_county import read_shp_zip, fetch, RAW, TIGER
 root = sys.argv[1]; wm = os.path.join(root, 'watershed-maps')
-EXCLUDE = set()
+EXCLUDE = {'55025'}  # Dane County, WI: removed from the library by request (Nov 2026)
 # Maps made elsewhere and copied into the library (own page, own data)
 EXTRA_MAPS = [{'geoid': '29183', 'name': 'St. Charles County', 'state': 'Missouri', 'url': 'watershed-maps/st-charles/',
                'watersheds': 7, 'subwatersheds': 26, 'areakm': 1525.9, 'thumb': 'watershed-maps/thumbs/29183.jpg', 'includes': []}]

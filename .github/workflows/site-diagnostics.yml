@@ -1,0 +1,90 @@
+# Routine health check for midamericawatershed.org
+# - Runs every morning, after every upload to GitHub, and whenever you press "Run workflow".
+# - Report: GitHub > Actions tab > "Site diagnostics" > latest run.
+# - If something breaks, it opens an Issue titled "Site diagnostics found a problem" (GitHub emails you).
+#   When everything is working again, it closes that Issue by itself.
+# - Read-only: it never changes the site, the database, student records or payments.
+
+name: Site diagnostics
+
+on:
+  schedule:
+    - cron: '23 12 * * *'   # every day, about 6:23 AM Central
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'tools/diagnostics/report.md'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-diagnostics
+  cancel-in-progress: true
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install test browser
+        working-directory: tools/diagnostics
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Run diagnostics
+        id: run
+        working-directory: tools/diagnostics
+        env:
+          # after an upload, give GitHub Pages up to 10 minutes to publish before comparing
+          WAIT_FOR_DEPLOY: ${{ github.event_name == 'push' && '1' || '0' }}
+        run: node diagnose.js
+
+      - name: Save report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-report
+          path: tools/diagnostics/report.md
+          if-no-files-found: ignore
+
+      - name: Open or update a problem Issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const p = 'tools/diagnostics/report.md';
+            const report = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : 'The diagnostics run itself failed before it could write a report.';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `${report}\n\n[Full run details](${run})`;
+            const title = 'Site diagnostics found a problem';
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'diagnostics' });
+            if (open.length) {
+              await github.rest.issues.update({ ...context.repo, issue_number: open[0].number, body });
+              await github.rest.issues.createComment({ ...context.repo, issue_number: open[0].number, body: `Still failing as of this run: ${run}` });
+            } else {
+              try { await github.rest.issues.createLabel({ ...context.repo, name: 'diagnostics', color: 'b60205' }); } catch (e) {}
+              await github.rest.issues.create({ ...context.repo, title, body, labels: ['diagnostics'], assignees: [context.repo.owner] });
+            }
+
+      - name: Close the problem Issue when everything is working again
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'diagnostics' });
+            for (const i of open) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: `All checks are passing again. ${run}` });
+              await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed' });
+            }
