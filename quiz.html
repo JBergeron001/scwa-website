@@ -426,10 +426,13 @@ async function submitQuiz() {
     submitted = false;
     btn.classList.remove('loading');
     btn.disabled = false;
-    const note = document.getElementById('progressNote');
-    if (note) note.textContent = (e && e.message)
-      ? 'Could not submit: ' + e.message
-      : 'Could not submit your quiz. Check your connection and try again.';
+    const note = document.getElementById('submitNote');
+    if (note) {
+      note.textContent = (e && e.message)
+        ? 'Could not submit: ' + e.message + ' Your answers are still selected - try again.'
+        : 'Could not submit your quiz. Check your connection and try again. Your answers are still selected.';
+      note.style.color = '#b42318';
+    }
   }
 }
 
