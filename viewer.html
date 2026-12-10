@@ -31,6 +31,32 @@
   .fullscreen-btn { display: flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.9rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; cursor: pointer; transition: background 0.2s; }
   .fullscreen-btn:hover { background: rgba(255,255,255,0.2); }
 
+  /* ── RESOURCES PANEL ── */
+  .resources-btn { display: flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.9rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; cursor: pointer; transition: background 0.2s; }
+  .resources-btn:hover { background: rgba(255,255,255,0.2); }
+  .resources-btn.active { background: var(--gold); color: var(--green-dark); border-color: var(--gold); }
+  .resources-btn[hidden] { display: none; }
+  .res-count { background: var(--gold); color: var(--green-dark); font-size: 0.7rem; font-weight: 600; border-radius: 99px; padding: 0 0.35rem; min-width: 1.1rem; text-align: center; }
+  .resources-btn.active .res-count { background: var(--green-dark); color: var(--gold); }
+
+  .res-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 400; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .res-overlay.open { opacity: 1; pointer-events: auto; }
+  .res-drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(430px, 92vw); background: #fff; z-index: 401; box-shadow: -6px 0 28px rgba(0,0,0,0.22); transform: translateX(100%); transition: transform 0.22s ease; display: flex; flex-direction: column; }
+  .res-drawer.open { transform: translateX(0); }
+  .res-head { background: var(--green-dark); color: #fff; padding: 1.1rem 1.25rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .res-head h3 { font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; margin: 0 0 0.2rem; }
+  .res-head p { font-size: 0.78rem; color: rgba(255,255,255,0.72); margin: 0; line-height: 1.45; }
+  .res-close { background: none; border: none; color: rgba(255,255,255,0.8); font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0.2rem; }
+  .res-close:hover { color: #fff; }
+  .res-list { padding: 1rem 1.25rem 2rem; overflow-y: auto; flex: 1; }
+  .res-item { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.8rem; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.7rem; text-decoration: none; color: inherit; transition: border-color 0.15s, background 0.15s; }
+  .res-item:hover { border-color: var(--green-dark); background: #f6f9f6; }
+  .res-icon { width: 2.1rem; height: 2.1rem; flex: none; border-radius: 7px; background: #eaf1ea; color: var(--green-dark); display: flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+  .res-title { font-size: 0.86rem; font-weight: 600; color: #1a1a1a; line-height: 1.3; }
+  .res-kind { font-size: 0.72rem; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.15rem; }
+  .res-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; margin-top: 0.25rem; }
+  .res-empty { font-size: 0.84rem; color: var(--text-muted); line-height: 1.6; padding: 0.5rem 0; }
+
   /* FULLSCREEN MODE */
   .viewer-fullscreen { position: fixed !important; inset: 0 !important; z-index: 9999 !important; background: #000 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; }
   .viewer-fullscreen .slide-window { border-radius: 0 !important; box-shadow: none !important; }
@@ -217,10 +243,23 @@
   </div>
   <div class="top-bar-right">
     <button class="read-aloud-btn" id="readAloudBtn" onclick="toggleReadAloud()">🔊 Read aloud</button>
+    <button class="resources-btn" id="resourcesBtn" onclick="toggleResources()" hidden>📎 Resources <span class="res-count" id="resCount">0</span></button>
     <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Full screen</button>
     <div class="slide-counter" id="slideCounter">— / —</div>
   </div>
 </div>
+
+<div class="res-overlay" id="resOverlay" onclick="closeResources()"></div>
+<aside class="res-drawer" id="resDrawer" role="dialog" aria-modal="true" aria-labelledby="resHeading">
+  <div class="res-head">
+    <div>
+      <h3 id="resHeading">Module resources</h3>
+      <p id="resSubhead">Downloads for this module</p>
+    </div>
+    <button class="res-close" onclick="closeResources()" aria-label="Close">&times;</button>
+  </div>
+  <div class="res-list" id="resList"></div>
+</aside>
 
 <div class="viewer-body">
   <div class="sidebar" id="sidebar"></div>
@@ -430,16 +469,165 @@ async function init() {
   document.getElementById('viewerContent').style.display = 'flex';
 }
 
-function getModule() { return courseData[currentModuleIndex]; }
+// ── MODULE RESOURCES ──────────────────────────────────────────────────────────
+// Downloadable material offered per module. Keyed cert -> module -> list.
+// Files live in /resources/ in this repo and are served as static assets, so
+// adding one is a file upload plus a line here. Nothing else in the viewer changes.
+const RESOURCE_BASE = 'resources/';
+const COURSE_RESOURCES = {
+  1: {
+    1: [
+      { title: 'Module 1 Action Card', file: 'C1_M1_Action_Card.pdf', kind: 'Action card',
+        desc: 'Every obligation in this module, in the order you would perform it on a project.' },
+      { title: 'Site Screening and Fatal Constraints Checklist', file: 'C1_M1_Site_Screening_Checklist.pdf', kind: 'Field form',
+        desc: 'Walks the five fatal constraints with pass, caution and stop thresholds, plus setbacks and sign-off.' },
+      { title: 'Infiltration Testing Field Data Sheet', file: 'C1_M1_Infiltration_Test_Sheet.pdf', kind: 'Field form',
+        desc: 'Records the measurement alongside the three conditions that make it valid: test depth, pre-soak and variability.' }
+    ],
+    2: [
+      { title: 'Module 2 Action Card', file: 'C1_M2_Action_Card.pdf', kind: 'Action card',
+        desc: 'Locate your role, know what it owes the project, and find misalignment before plan review does.' },
+      { title: 'Terminology Crosswalk and Project Role Matrix', file: 'C1_M2_Roles_and_Terminology.pdf', kind: 'Reference',
+        desc: 'Six names for overlapping ideas and what each one leaves out, then a matrix of who owes the project what and where the handoffs fail.' }
+    ],
+    3: [
+      { title: 'Module 3 Action Card', file: 'C1_M3_Action_Card.pdf', kind: 'Action card',
+        desc: 'Confirm local parameters, run both calculations, and identify what is driving the requirement.' },
+      { title: 'Stormwater Sizing Worksheet', file: 'C1_M3_Sizing_Worksheet.pdf', kind: 'Worksheet',
+        desc: 'Runs peak flow and treatment volume side by side, with the local parameters confirmed first and a check that reads them together.' }
+    ],
+    4: [
+      { title: 'Module 4 Action Card', file: 'C1_M4_Action_Card.pdf', kind: 'Action card',
+        desc: 'Position the project in its context and test it against environmental, economic and equity principles.' },
+      { title: 'Site Context and Public Realm Worksheet', file: 'C1_M4_Site_Context_Worksheet.pdf', kind: 'Worksheet',
+        desc: 'Ecoregion and climate context, a test of any borrowed manual against your region, landscape structure, and whether the space is one anyone wants.' }
+    ],
+    5: [
+      { title: 'Module 5 Action Card', file: 'C1_M5_Action_Card.pdf', kind: 'Action card',
+        desc: 'Permitting, construction protection, the inspection rhythm, closeout, and the variance package.' },
+      { title: 'Construction Inspection Record', file: 'C1_M5_Construction_Inspection_Record.pdf', kind: 'Field form',
+        desc: 'One visit per sheet. Trigger, the seven checks at each practice, documentation collected and corrective actions.' },
+      { title: 'Construction to Maintenance Handoff Checklist', file: 'C1_M5_Closeout_Handoff_Checklist.pdf', kind: 'Field form',
+        desc: 'Stabilization order, the as-built baseline on every practice, the five documents, and transfer in writing.' }
+    ],
+    6: [
+      { title: 'Module 6 Action Card', file: 'C1_M6_Action_Card.pdf', kind: 'Action card',
+        desc: 'Practice selection, media specification, verifying by laboratory test, and the lifecycle budget.' },
+      { title: 'Bioretention Media Verification Record', file: 'C1_M6_Media_Verification_Record.pdf', kind: 'Field form',
+        desc: 'Reads the sieve analysis and the nutrient report, maps each specification clause to the failure it prevents, and records the post-placement check.' }
+    ],
+    7: [
+      { title: 'Module 7 Action Card', file: 'C1_M7_Action_Card.pdf', kind: 'Action card',
+        desc: 'Match plants to inundation zone, get through establishment, and hand off to routine maintenance.' },
+      { title: 'Planting Plan Review and Establishment Record', file: 'C1_M7_Planting_Establishment_Record.pdf', kind: 'Field form',
+        desc: 'Verifies each specified plant against the zone it will actually occupy, then records watering, survival and replacement through establishment.' }
+    ]
+  }
+  // certs 2, 3 and 4: add the same way when their resources are ready
+};
 
-function getAbsoluteSlideNumber() {
-  const mod = getModule();
-  return mod.start + currentSlideInModule;
+function getModuleResources() {
+  const byCert = COURSE_RESOURCES[certNumber];
+  if (!byCert) return [];
+  return byCert[currentModuleIndex + 1] || [];
 }
 
-function getSlidesInModule() {
+function refreshResourcesButton() {
+  const btn = document.getElementById('resourcesBtn');
+  if (!btn) return;
+  const items = getModuleResources();
+  if (!items.length) { btn.hidden = true; closeResources(); return; }
+  btn.hidden = false;
+  document.getElementById('resCount').textContent = items.length;
+}
+
+function renderResources() {
+  const list = document.getElementById('resList');
+  const items = getModuleResources();
   const mod = getModule();
-  return mod.end - mod.start + 1;
+  document.getElementById('resSubhead').textContent =
+    `Module ${currentModuleIndex + 1} · ${mod ? mod.title : ''}`;
+  if (!items.length) {
+    list.innerHTML = '<div class="res-empty">No downloads for this module yet.</div>';
+    return;
+  }
+  list.innerHTML = items.map(r => `
+    <a class="res-item" href="${RESOURCE_BASE}${encodeURIComponent(r.file)}" download target="_blank" rel="noopener">
+      <div class="res-icon">PDF</div>
+      <div>
+        <div class="res-kind">${r.kind}</div>
+        <div class="res-title">${r.title}</div>
+        <div class="res-desc">${r.desc}</div>
+      </div>
+    </a>`).join('');
+}
+
+function openResources() {
+  renderResources();
+  document.getElementById('resDrawer').classList.add('open');
+  document.getElementById('resOverlay').classList.add('open');
+  document.getElementById('resourcesBtn').classList.add('active');
+}
+
+function closeResources() {
+  const d = document.getElementById('resDrawer');
+  if (!d) return;
+  d.classList.remove('open');
+  document.getElementById('resOverlay').classList.remove('open');
+  document.getElementById('resourcesBtn').classList.remove('active');
+}
+
+function toggleResources() {
+  const open = document.getElementById('resDrawer').classList.contains('open');
+  open ? closeResources() : openResources();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeResources(); });
+
+function getModule() { return courseData[currentModuleIndex]; }
+
+// ── SLIDE MANIFEST ────────────────────────────────────────────────────────────
+// A module may define its slides either way:
+//   legacy   { start: 1, end: 81 }              - image IDs run sequentially
+//   manifest { slides: [1,2,4,637,5, ...] }     - explicit ordered list of image IDs
+// The manifest form lets slides be inserted, reordered or removed by editing one
+// array, with no renumbering of Cloudinary images and no change to cert*_text.json.
+// New slides are uploaded with the next free ID (C1_637.jpg, C1_638.jpg, ...) and
+// placed wherever they belong in the array.
+function getModuleSlideList(mod) {
+  if (Array.isArray(mod.slides) && mod.slides.length) return mod.slides;
+  if (!mod._rangeCache) {
+    const r = [];
+    for (let n = mod.start; n <= mod.end; n++) r.push(n);
+    mod._rangeCache = r;
+  }
+  return mod._rangeCache;
+}
+
+// The Cloudinary image ID for the slide currently being viewed.
+// This is NOT the slide's position in the course; with a manifest the two differ.
+function getSlideImageId() {
+  const list = getModuleSlideList(getModule());
+  const i = Math.max(0, Math.min(currentSlideInModule, list.length - 1));
+  return list[i];
+}
+
+// Retained so any other caller keeps working.
+function getAbsoluteSlideNumber() { return getSlideImageId(); }
+
+function getSlidesInModule() {
+  return getModuleSlideList(getModule()).length;
+}
+
+// Position of the current slide within the whole certification, 1-based.
+function getOverallPosition() {
+  let pos = 0;
+  for (let i = 0; i < currentModuleIndex; i++) pos += getModuleSlideList(courseData[i]).length;
+  return pos + currentSlideInModule + 1;
+}
+
+function getTotalSlides() {
+  return courseData.reduce((sum, m) => sum + getModuleSlideList(m).length, 0);
 }
 
 function buildSidebar() {
@@ -482,16 +670,20 @@ function buildSidebar() {
 function renderSlide() {
   stopSpeech();
   const mod = getModule();
-  const slideNum = getAbsoluteSlideNumber();
+  const slideNum = getSlideImageId();   // Cloudinary image ID
   const totalInModule = getSlidesInModule();
   const isLast = currentSlideInModule === totalInModule - 1;
   const mp = moduleProgressData.find(m => m.module_number === currentModuleIndex + 1);
   const quizPassed = mp?.quiz_passed;
 
-  // Update counters
-  const totalSlides = courseData.reduce((sum, m) => sum + (m.end - m.start + 1), 0);
-  document.getElementById('slideCounter').textContent = `${slideNum} / ${totalSlides}`;
-  document.getElementById('slideNum').textContent = `Slide ${slideNum} · Module ${currentModuleIndex + 1} of ${courseData.length}`;
+  // Update counters. These show POSITION in the course, not the image ID,
+  // so the numbers stay stable and meaningful when slides are inserted or reordered.
+  const totalSlides = getTotalSlides();
+  const position = getOverallPosition();
+  document.getElementById('slideCounter').textContent = `${position} / ${totalSlides}`;
+  document.getElementById('slideNum').textContent = `Slide ${position} · Module ${currentModuleIndex + 1} of ${courseData.length}`;
+  document.getElementById('slideNum').title = `image C${certNumber}_${slideNum}`;
+  refreshResourcesButton();
   document.getElementById('moduleProgress').textContent = `${currentSlideInModule + 1} of ${totalInModule} in this module`;
   document.getElementById('progressFillMini').style.width = `${((currentSlideInModule + 1) / totalInModule) * 100}%`;
 
