@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GI vs. Gray Infrastructure Metrics Tool &middot; Mid-America Watershed.Org</title>
+<meta name="description" content="Compare a green infrastructure option against a gray one on benefit-cost ratio, cost per unit managed, and the value of co-benefits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#173B6B;--green-deep:#2F7D34;--cream:#EAF3FA;--text:#15243B;--muted:#54637C;--line:#E2E7EE;--blue:#2a78d6;--teal:#1baf7a;--amber:#eda100;--grey:#6b7280;--head:"Public Sans",system-ui,sans-serif;--body:"Public Sans",system-ui,sans-serif;--serif:"Fraunces",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#FBFAF6;color:var(--text);font:15px/1.5 var(--body)}
+.pg{max-width:1180px;margin:0 auto;padding:22px 18px 30px}
+.ph{margin-bottom:18px}.ph .back{display:inline-block;font-size:14px;color:#2C7FB8;text-decoration:none;margin-bottom:10px}
+.ph .kick{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#2F7D34;font-weight:600}
+.ph h1{margin:4px 0 6px;font:600 clamp(26px,4vw,38px)/1.1 var(--serif);color:var(--navy)}
+.ph .lede{margin:0;max-width:70ch;color:var(--muted);font-size:16px}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(24,21,124,.12);padding:18px}
+h4{margin:0 0 6px;font:600 13px var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
+h4.sep{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.in label{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px}
+.in input[type=number],.in select{width:100%;font:15px var(--body);min-height:36px;padding:0 8px;border:1px solid #cfd3c6;border-radius:6px;background:#fff}
+.in input[type=range]{width:100%;accent-color:var(--navy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .hd{font:600 12px var(--head);text-transform:uppercase;letter-spacing:.05em;padding-bottom:2px}
+.two .hd.g{color:var(--green-deep)}.two .hd.y{color:var(--grey)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--green-deep);outline-offset:2px}
+.hint{font-size:12px;color:var(--muted);margin:3px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.k{background:var(--cream);border-radius:8px;padding:10px 12px}
+.k p{margin:0;font-size:12.5px;color:var(--muted)}
+.k b{display:block;font:600 26px/1.1 var(--serif);color:var(--navy);margin-top:3px}
+.k span{font-size:12px;color:var(--muted)}
+.k.win{background:#E8F5E9}.k.win b{color:var(--green-deep)}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.card h4 small{font:400 12px var(--body);text-transform:none;letter-spacing:0;color:var(--muted);margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:600;border-top:2px solid var(--line);border-bottom:none}
+.bar{position:relative;height:22px;background:#eef1f6;border-radius:5px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;display:block}
+.bar.g i{background:var(--green-deep)}.bar.y i{background:var(--grey)}
+.bl{display:grid;grid-template-columns:132px minmax(0,1fr) 110px;gap:8px 10px;align-items:center;font-size:13px;margin-top:8px}
+.bl .nm{text-align:right;color:var(--muted)}
+.bl .v{font-variant-numeric:tabular-nums;text-align:right}
+.verdict{margin:0 0 14px;padding:11px 14px;border-left:4px solid var(--green-deep);background:#F1F8F1;border-radius:0;font-size:14.5px;line-height:1.5}
+.verdict.warn{border-left-color:var(--amber);background:#fdf6e3}
+.verdict b{color:var(--navy)}
+details{font-size:13px;margin-top:4px}
+details summary{cursor:pointer;color:var(--navy);font-weight:500}
+.fine{font-size:12px;color:var(--muted);line-height:1.45}
+.pf{margin-top:16px;font-size:12.5px;color:var(--muted);text-align:center}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.act button{font:500 13px var(--body);min-height:36px;padding:0 14px;border:1px solid #cfd3c6;border-radius:6px;background:#fff;color:var(--text);cursor:pointer}
+.act button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(max-width:900px){.app{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.bl{grid-template-columns:100px minmax(0,1fr) 92px}}
+@media print{.act,.ph .back{display:none}.app{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="pg">
+<header class="ph">
+  <a class="back" href="javascript:history.back()">&larr; Back to the course</a>
+  <div>
+    <p class="kick">Course tool &middot; Certification 1</p>
+    <h1>GI vs. Gray Infrastructure Metrics Tool</h1>
+    <p class="lede">Put a green option and a gray option side by side and see which one earns its keep. Enter what each costs and what each delivers; the tool returns the benefit&ndash;cost ratio, the cost per unit of performance, and the value of the co-benefits that gray infrastructure does not produce.</p>
+  </div>
+</header>
+
+<div class="app">
+ <aside class="in" aria-label="Inputs">
+  <h4>Shared assumptions</h4>
+  <label for="life">Analysis period: <span id="lifev"></span> years</label>
+  <input id="life" type="range" min="10" max="50" step="5" value="25">
+  <p class="hint">25 to 30 years is typical for a stormwater practice.</p>
+  <label for="dr">Discount rate: <span id="drv"></span>%</label>
+  <input id="dr" type="range" min="0" max="10" step="0.5" value="4">
+  <p class="hint">Converts future money into today's money. 3 to 7 percent is usual.</p>
+
+  <h4 class="sep">Costs</h4>
+  <div class="two">
+    <div class="hd g">Green</div><div class="hd y">Gray</div>
+  </div>
+  <label>Capital cost to build ($)</label>
+  <div class="two">
+    <input id="gcap" type="number" min="0" step="1000" value="850000" aria-label="Green capital cost">
+    <input id="ycap" type="number" min="0" step="1000" value="1400000" aria-label="Gray capital cost">
+  </div>
+  <label>Routine upkeep per year ($)</label>
+  <div class="two">
+    <input id="gom" type="number" min="0" step="500" value="18000" aria-label="Green annual upkeep">
+    <input id="yom" type="number" min="0" step="500" value="32000" aria-label="Gray annual upkeep">
+  </div>
+  <label>Major repair ($, once)</label>
+  <div class="two">
+    <input id="greh" type="number" min="0" step="1000" value="90000" aria-label="Green rehab cost">
+    <input id="yreh" type="number" min="0" step="1000" value="250000" aria-label="Gray rehab cost">
+  </div>
+  <label>Year that repair happens</label>
+  <div class="two">
+    <input id="grehy" type="number" min="1" max="50" step="1" value="15" aria-label="Green rehab year">
+    <input id="yrehy" type="number" min="1" max="50" step="1" value="20" aria-label="Gray rehab year">
+  </div>
+
+  <h4 class="sep">Performance</h4>
+  <label>Stormwater managed per year (gallons)</label>
+  <div class="two">
+    <input id="ggal" type="number" min="0" step="100000" value="12000000" aria-label="Green gallons managed">
+    <input id="ygal" type="number" min="0" step="100000" value="12000000" aria-label="Gray gallons managed">
+  </div>
+  <label>Drainage area served (acres)</label>
+  <div class="two">
+    <input id="gac" type="number" min="0" step="0.5" value="40" aria-label="Green acres served">
+    <input id="yac" type="number" min="0" step="0.5" value="40" aria-label="Gray acres served">
+  </div>
+  <p class="hint">Set these equal when both options are sized to the same requirement. That is what makes the cost per unit comparable.</p>
+
+  <h4 class="sep">Co-benefits <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">($ per year)</small></h4>
+  <p class="hint" style="margin-top:0">Value each side produces beyond moving water. Gray usually scores zero on most rows; leave it at zero where that is true.</p>
+  <label>Avoided flood damages</label>
+  <div class="two"><input id="gb1" type="number" min="0" step="1000" value="45000" aria-label="Green avoided flood damages"><input id="yb1" type="number" min="0" step="1000" value="38000" aria-label="Gray avoided flood damages"></div>
+  <label>Water quality improvement</label>
+  <div class="two"><input id="gb2" type="number" min="0" step="1000" value="26000" aria-label="Green water quality value"><input id="yb2" type="number" min="0" step="1000" value="6000" aria-label="Gray water quality value"></div>
+  <label>Heat relief and energy savings</label>
+  <div class="two"><input id="gb3" type="number" min="0" step="1000" value="14000" aria-label="Green heat and energy value"><input id="yb3" type="number" min="0" step="1000" value="0" aria-label="Gray heat and energy value"></div>
+  <label>Property value uplift</label>
+  <div class="two"><input id="gb4" type="number" min="0" step="1000" value="21000" aria-label="Green property uplift"><input id="yb4" type="number" min="0" step="1000" value="0" aria-label="Gray property uplift"></div>
+  <label>Habitat, recreation and amenity</label>
+  <div class="two"><input id="gb5" type="number" min="0" step="1000" value="12000" aria-label="Green habitat and amenity"><input id="yb5" type="number" min="0" step="1000" value="0" aria-label="Gray habitat and amenity"></div>
+
+  <div class="act">
+    <button type="button" class="pri" id="reset">Reset to example</button>
+    <button type="button" id="zero">Clear all</button>
+  </div>
+ </aside>
+
+ <main>
+  <p class="verdict" id="verdict"></p>
+
+  <div class="kpis">
+    <div class="k" id="kbcr"><p>Benefit&ndash;cost ratio, green</p><b id="vbcrg"></b><span id="sbcrg"></span></div>
+    <div class="k" id="kbcry"><p>Benefit&ndash;cost ratio, gray</p><b id="vbcry"></b><span id="sbcry"></span></div>
+    <div class="k"><p>Difference</p><b id="vgap"></b><span id="sgap"></span></div>
+  </div>
+
+  <div class="card">
+    <h4>Benefit&ndash;cost ratio <small>total benefits &divide; total costs, both in today's money</small></h4>
+    <div class="bl">
+      <div class="nm">Green</div><div class="bar g"><i id="bbg"></i></div><div class="v" id="tbg"></div>
+      <div class="nm">Gray</div><div class="bar y"><i id="bby"></i></div><div class="v" id="tby"></div>
+      <div class="nm">Breaks even at</div><div class="bar"><i style="background:var(--amber);width:0"></i></div><div class="v">1.00</div>
+    </div>
+    <p class="hint" id="bcrnote"></p>
+  </div>
+
+  <div class="card">
+    <h4>Cost per unit managed <small>what each option costs to do the same job</small></h4>
+    <table>
+      <thead><tr><th>Measure</th><th class="n">Green</th><th class="n">Gray</th><th class="n">Green vs. gray</th></tr></thead>
+      <tbody>
+        <tr><td>Per 1,000 gallons managed</td><td class="n" id="ug"></td><td class="n" id="uy"></td><td class="n" id="ud"></td></tr>
+        <tr><td>Per acre served, per year</td><td class="n" id="ag"></td><td class="n" id="ay"></td><td class="n" id="ad"></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">Both figures use the total cost over the analysis period, discounted to today, divided by what the option actually handles.</p>
+  </div>
+
+  <div class="card">
+    <h4>Where the money comes from and goes <small>present value over the analysis period</small></h4>
+    <table>
+      <thead><tr><th>Line</th><th class="n">Green</th><th class="n">Gray</th></tr></thead>
+      <tbody>
+        <tr><td>Capital cost</td><td class="n" id="pc_g"></td><td class="n" id="pc_y"></td></tr>
+        <tr><td>Upkeep over the period</td><td class="n" id="po_g"></td><td class="n" id="po_y"></td></tr>
+        <tr><td>Major repair</td><td class="n" id="pr_g"></td><td class="n" id="pr_y"></td></tr>
+        <tr class="tot"><td>Total cost</td><td class="n" id="pt_g"></td><td class="n" id="pt_y"></td></tr>
+        <tr><td style="padding-top:14px">Avoided flood damages</td><td class="n" id="b1_g" style="padding-top:14px"></td><td class="n" id="b1_y" style="padding-top:14px"></td></tr>
+        <tr><td>Water quality improvement</td><td class="n" id="b2_g"></td><td class="n" id="b2_y"></td></tr>
+        <tr><td>Heat relief and energy savings</td><td class="n" id="b3_g"></td><td class="n" id="b3_y"></td></tr>
+        <tr><td>Property value uplift</td><td class="n" id="b4_g"></td><td class="n" id="b4_y"></td></tr>
+        <tr><td>Habitat, recreation and amenity</td><td class="n" id="b5_g"></td><td class="n" id="b5_y"></td></tr>
+        <tr class="tot"><td>Total benefits</td><td class="n" id="bt_g"></td><td class="n" id="bt_y"></td></tr>
+        <tr class="tot"><td>Net (benefits &minus; costs)</td><td class="n" id="nt_g"></td><td class="n" id="nt_y"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h4>Co-benefits only <small>the value gray infrastructure does not produce</small></h4>
+    <div class="bl" id="cobars"></div>
+    <p class="hint" id="conote"></p>
+  </div>
+
+  <details>
+    <summary>How each number is worked out</summary>
+    <div class="fine">
+      <p><b>Today's money.</b> A cost or benefit in year <i>t</i> is divided by (1 + r)<sup>t</sup>, where r is the discount rate. Annual amounts are summed year by year over the analysis period rather than multiplied, so the discount rate changes the answer the way it should.</p>
+      <p><b>Benefit&ndash;cost ratio.</b> Total discounted benefits divided by total discounted costs. Above 1.00 the option returns more than it costs over the period. It is a ratio, so it says nothing about size: a small project and a large one can share a ratio.</p>
+      <p><b>Cost per 1,000 gallons.</b> Total discounted cost divided by the gallons managed over the whole period, then scaled to 1,000 gallons. Keep the gallons equal on both sides or the comparison is not like for like.</p>
+      <p><b>Cost per acre served per year.</b> Total discounted cost divided by acres, then divided by the analysis period.</p>
+      <p><b>What this tool will not tell you.</b> It does not size a practice, check a regulation, or value co-benefits for you. The co-benefit figures are yours to supply and defend; they are the part of an assessment a reviewer will question first.</p>
+    </div>
+  </details>
+
+  <div class="act">
+    <button type="button" class="pri" onclick="window.print()">Print or save as PDF</button>
+  </div>
+ </main>
+</div>
+<p class="pf">Mid-America Watershed.Org &middot; Planning-level comparison for training. Not a substitute for a project-specific economic analysis.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var EXAMPLE = {life:25,dr:4,gcap:850000,ycap:1400000,gom:18000,yom:32000,
+    greh:90000,yreh:250000,grehy:15,yrehy:20,ggal:12000000,ygal:12000000,
+    gac:40,yac:40,gb1:45000,yb1:38000,gb2:26000,yb2:6000,gb3:14000,yb3:0,
+    gb4:21000,yb4:0,gb5:12000,yb5:0};
+  var IDS = Object.keys(EXAMPLE);
+  var BEN = [['b1','Avoided flood damages'],['b2','Water quality improvement'],
+             ['b3','Heat relief and energy savings'],['b4','Property value uplift'],
+             ['b5','Habitat, recreation and amenity']];
+
+  function el(id){ return document.getElementById(id); }
+  function num(id){ var v=parseFloat(el(id).value); return isFinite(v)&&v>0?v:0; }
+  function money(v){
+    if(!isFinite(v)) return '--';
+    var a=Math.abs(v);
+    if(a>=1e6) return (v<0?'-':'')+'$'+(a/1e6).toFixed(2)+'M';
+    if(a>=1e3) return (v<0?'-':'')+'$'+Math.round(a/1e3)+'k';
+    return (v<0?'-':'')+'$'+a.toFixed(0);
+  }
+  function dollars(v){
+    if(!isFinite(v)) return '--';
+    return (v<0?'-$':'$')+Math.abs(v).toFixed(2);
+  }
+  // exact dollars with separators, for figures small enough that rounding to
+  // the nearest thousand would hide the difference between the two options
+  function exact(v){
+    if(!isFinite(v)) return '--';
+    return (v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString('en-US');
+  }
+  // present value of 1 per year for n years, first payment at end of year 1
+  function pvAnnuity(n,r){
+    if(r===0) return n;
+    return (1-Math.pow(1+r,-n))/r;
+  }
+  function pvSingle(t,r){ return Math.pow(1+r,-t); }
+
+  function side(p){
+    var n=num('life')||25, r=num('dr')/100;
+    if(!isFinite(r)) r=0;
+    var annF=pvAnnuity(n,r);
+    var rehYr=Math.min(Math.max(num(p+'rehy')||0,0),n);
+    var cap=num(p+'cap');
+    var om =num(p+'om')*annF;
+    var reh=(rehYr>0&&rehYr<=n)? num(p+'reh')*pvSingle(rehYr,r) : 0;
+    var costs=cap+om+reh;
+    var b={}, btot=0;
+    BEN.forEach(function(x){ var v=num(p+x[0])*annF; b[x[0]]=v; btot+=v; });
+    var gal=num(p+'gal')*n;          // gallons over the whole period
+    var ac =num(p+'ac');
+    return {cap:cap,om:om,reh:reh,costs:costs,b:b,btot:btot,
+            bcr: costs>0 ? btot/costs : NaN,
+            perK: gal>0 ? costs/(gal/1000) : NaN,
+            perAcYr: (ac>0&&n>0) ? costs/ac/n : NaN,
+            n:n};
+  }
+
+  function pct(x,max){ return max>0 ? Math.max(0,Math.min(100,x/max*100)) : 0; }
+
+  function render(){
+    el('lifev').textContent = el('life').value;
+    el('drv').textContent   = el('dr').value;
+
+    var G=side('g'), Y=side('y');
+
+    // headline ratios
+    el('vbcrg').textContent = isFinite(G.bcr)? G.bcr.toFixed(2) : '--';
+    el('vbcry').textContent = isFinite(Y.bcr)? Y.bcr.toFixed(2) : '--';
+    el('sbcrg').textContent = isFinite(G.bcr)? (G.bcr>=1?'returns more than it costs':'does not pay back') : 'enter a cost';
+    el('sbcry').textContent = isFinite(Y.bcr)? (Y.bcr>=1?'returns more than it costs':'does not pay back') : 'enter a cost';
+    el('kbcr').className  = 'k'+(isFinite(G.bcr)&&isFinite(Y.bcr)&&G.bcr>Y.bcr?' win':'');
+    el('kbcry').className = 'k'+(isFinite(G.bcr)&&isFinite(Y.bcr)&&Y.bcr>G.bcr?' win':'');
+
+    var gap = (isFinite(G.bcr)&&isFinite(Y.bcr)) ? G.bcr-Y.bcr : NaN;
+    el('vgap').textContent = isFinite(gap)? (gap>0?'+':'')+gap.toFixed(2) : '--';
+    el('sgap').textContent = isFinite(gap)? (gap>0?'in favour of green':(gap<0?'in favour of gray':'the two are level')) : '';
+
+    // bars
+    var mx=Math.max(G.bcr||0,Y.bcr||0,1.2);
+    el('bbg').style.width=pct(G.bcr||0,mx)+'%';
+    el('bby').style.width=pct(Y.bcr||0,mx)+'%';
+    el('tbg').textContent=isFinite(G.bcr)?G.bcr.toFixed(2):'--';
+    el('tby').textContent=isFinite(Y.bcr)?Y.bcr.toFixed(2):'--';
+    el('bcrnote').textContent = (isFinite(G.bcr)&&isFinite(Y.bcr))
+      ? 'A ratio of '+G.bcr.toFixed(2)+' means every dollar spent on the green option returns '+G.bcr.toFixed(2)+' dollars of benefit over '+G.n+' years.'
+      : 'Enter a capital cost on both sides to get a ratio.';
+
+    // unit costs
+    el('ug').textContent=dollars(G.perK); el('uy').textContent=dollars(Y.perK);
+    el('ag').textContent=exact(G.perAcYr); el('ay').textContent=exact(Y.perAcYr);
+    function diff(a,b,fmt){
+      if(!isFinite(a)||!isFinite(b)) return '--';
+      var d=a-b; return (d<=0? '' : '+')+fmt(d);
+    }
+    el('ud').textContent=diff(G.perK,Y.perK,dollars);
+    el('ad').textContent=diff(G.perAcYr,Y.perAcYr,exact);
+
+    // ledger
+    el('pc_g').textContent=money(G.cap); el('pc_y').textContent=money(Y.cap);
+    el('po_g').textContent=money(G.om);  el('po_y').textContent=money(Y.om);
+    el('pr_g').textContent=money(G.reh); el('pr_y').textContent=money(Y.reh);
+    el('pt_g').textContent=money(G.costs); el('pt_y').textContent=money(Y.costs);
+    BEN.forEach(function(x){
+      el(x[0]+'_g').textContent=money(G.b[x[0]]);
+      el(x[0]+'_y').textContent=money(Y.b[x[0]]);
+    });
+    el('bt_g').textContent=money(G.btot); el('bt_y').textContent=money(Y.btot);
+    el('nt_g').textContent=money(G.btot-G.costs);
+    el('nt_y').textContent=money(Y.btot-Y.costs);
+
+    // co-benefits only
+    var rows='', maxb=0;
+    BEN.forEach(function(x){ maxb=Math.max(maxb,G.b[x[0]],Y.b[x[0]]); });
+    BEN.forEach(function(x){
+      var g=G.b[x[0]], y=Y.b[x[0]];
+      rows += '<div class="nm">'+x[1]+'</div>'
+           +  '<div class="bar g"><i style="width:'+pct(g,maxb)+'%"></i></div>'
+           +  '<div class="v">'+money(g)+'</div>'
+           +  '<div class="nm" style="color:#9aa4b2">same, gray</div>'
+           +  '<div class="bar y"><i style="width:'+pct(y,maxb)+'%"></i></div>'
+           +  '<div class="v" style="color:var(--muted)">'+money(y)+'</div>';
+    });
+    el('cobars').innerHTML=rows;
+    var extra=G.btot-Y.btot;
+    el('conote').textContent = maxb>0
+      ? 'Over '+G.n+' years the green option produces '+money(Math.abs(extra))+(extra>=0?' more':' less')+' in benefits than the gray option.'
+      : 'Enter at least one co-benefit value to see this comparison.';
+
+    // verdict
+    var v=el('verdict'), t;
+    if(!isFinite(G.bcr)&&!isFinite(Y.bcr)){
+      t='Enter a capital cost for each option to begin.'; v.className='verdict warn';
+    } else if(isFinite(G.bcr)&&G.bcr<1&&isFinite(Y.bcr)&&Y.bcr<1){
+      t='Neither option pays back over '+G.n+' years on these numbers. Check whether the co-benefits are complete before concluding that.';
+      v.className='verdict warn';
+    } else if(isFinite(gap)&&gap>0){
+      t='The green option comes out ahead. Benefit–cost ratio '+G.bcr.toFixed(2)+' against '+Y.bcr.toFixed(2)+', and '
+        +(isFinite(G.perK)&&isFinite(Y.perK)&&G.perK<Y.perK
+           ? 'it manages the same water for less, at '+dollars(G.perK)+' per 1,000 gallons against '+dollars(Y.perK)+'.'
+           : 'the difference is carried by its co-benefits rather than by its unit cost.');
+      v.className='verdict';
+    } else if(isFinite(gap)&&gap<0){
+      t='The gray option comes out ahead on these numbers, '+Y.bcr.toFixed(2)+' against '+G.bcr.toFixed(2)+'. Co-benefits are the usual reason a green option closes a gap like this, so check those rows before settling it.';
+      v.className='verdict warn';
+    } else {
+      t='The two options are level on these numbers.'; v.className='verdict';
+    }
+    v.innerHTML=t;
+  }
+
+  function setAll(src){ IDS.forEach(function(k){ if(el(k)) el(k).value=src[k]; }); render(); }
+
+  IDS.forEach(function(k){
+    var n=el(k); if(n) n.addEventListener('input',render);
+  });
+  el('reset').addEventListener('click',function(){ setAll(EXAMPLE); });
+  el('zero').addEventListener('click',function(){
+    var z={}; IDS.forEach(function(k){ z[k]=(k==='life')?25:(k==='dr')?4:(k==='grehy'||k==='yrehy')?0:0; });
+    setAll(z);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
