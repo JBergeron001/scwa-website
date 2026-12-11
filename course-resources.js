@@ -77,6 +77,8 @@ const COURSE_RESOURCES = {
     3: [
       { title: 'Module 3 Action Card', file: 'C2_M3_Action_Card.pdf', kind: 'Action card',
         desc: 'Excavation safety, utility clearance, site protection, subgrade technique, and the conditions that mean stop and ask.' },
+      { title: 'Soil and Material ASTM Specifications', file: 'C2_M3_Soil_ASTM_Specifications.pdf', kind: 'Reference',
+        desc: 'The tables slide 139 points to. Which standard produces which number, how to read a sieve or organic matter report, and the weight-versus-volume trap that decides whether a mix is a sandbox or a bathtub.' },
       { title: 'Subgrade and Soil Acceptance Record', file: 'C2_M3_Subgrade_and_Soil_Acceptance_Record.pdf', kind: 'Field form',
         desc: 'The hold points between an open excavation and a practice that still works in twenty years, with the correction for a smeared or compacted bottom.' }
     ],
