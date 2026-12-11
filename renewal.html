@@ -335,11 +335,11 @@ function renderRenewalCards() {
     } else if (r.status === 'in_grace') {
       statusBadge = '⚠ In Grace Period';
       statusClass = 'sb-grace';
-      actionBtn = `<button class="renewal-action-btn btn-renew-urgent" onclick="payRenewal(${r.cert_number}, ${r.total_fee})">Request $${r.total_fee} payment link</button>`;
+      actionBtn = `<button class="renewal-action-btn btn-renew-urgent" onclick="payRenewal(${r.cert_number}, ${r.total_fee})">Pay $${r.total_fee} now</button>`;
     } else if (daysUntilDue <= 60) {
       statusBadge = `Due in ${daysUntilDue} days`;
       statusClass = 'sb-due-soon';
-      actionBtn = `<button class="renewal-action-btn btn-renew" onclick="payRenewal(${r.cert_number}, ${r.base_fee})">Renew — $${r.base_fee}</button>`;
+      actionBtn = `<button class="renewal-action-btn btn-renew" onclick="payRenewal(${r.cert_number}, ${r.base_fee})">Renew for $${r.base_fee}</button>`;
     } else {
       statusBadge = 'Current';
       statusClass = 'sb-current';
@@ -578,11 +578,22 @@ async function submitCEU() {
   btn.textContent = 'Submit CEU Activity';
 }
 
-function payRenewal(certNum, amount) {
-  // No renewal checkout link exists yet — send the request to the admin inbox instead of a dead end.
-  const subject = encodeURIComponent(`Cert ${certNum} renewal payment ($${amount})`);
-  const body = encodeURIComponent(`I would like to pay my $${amount} renewal fee for Certification ${certNum}. Please send me a payment link.`);
-  window.location.href = `mailto:admin@midamericawatershed.org?subject=${subject}&body=${body}`;
+async function payRenewal(certNum, amount) {
+  // Opens a Stripe Checkout session created by create-renewal-checkout, which
+  // runs as this member and reads the amount from their own renewal row, so a
+  // late fee is always included and the figure cannot be edited in the browser.
+  try {
+    const { data, error } = await sb.functions.invoke('create-renewal-checkout', {
+      body: { cert_number: certNum, origin: window.location.origin }
+    });
+    if (error || !data?.url) {
+      throw new Error(data?.error || error?.message || 'could not start checkout');
+    }
+    window.location.href = data.url;
+  } catch (e) {
+    alert('We could not open the payment page: ' + e.message
+      + '\n\nPlease try again, or email admin@midamericawatershed.org and we will send you a link.');
+  }
 }
 
 loadRenewalTerms().finally(init);

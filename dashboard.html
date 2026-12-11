@@ -220,6 +220,30 @@
 
   .browse-btn:hover { background: var(--green-mid); }
 
+  /* RENEWALS DUE */
+  .renew-section { margin-bottom: 2.5rem; }
+  .renew-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    background: #fff; border: 1.5px solid var(--border); border-left-width: 5px;
+    border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 0.7rem; flex-wrap: wrap;
+  }
+  .renew-card.due    { border-left-color: var(--gold); }
+  .renew-card.grace  { border-left-color: #c0392b; }
+  .renew-card.waiting{ border-left-color: #2d7a5f; }
+  .renew-name { font-weight: 600; font-size: 0.95rem; }
+  .renew-meta { font-size: 0.8rem; color: #6b7280; margin-top: 0.15rem; }
+  .renew-right { display: flex; align-items: center; gap: 0.9rem; }
+  .renew-amt { font-size: 1.15rem; font-weight: 600; color: var(--green-dark); }
+  .renew-pay {
+    background: var(--green-dark); color: #fff; border: none;
+    padding: 0.55rem 1.3rem; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .renew-pay:hover { background: var(--green-mid); }
+  .renew-pay:disabled { opacity: 0.6; cursor: default; }
+  .renew-status { font-size: 0.85rem; color: #2d7a5f; font-weight: 500; }
+  .renew-err { color: #c0392b; font-size: 0.8rem; margin-top: 0.4rem; width: 100%; }
+
   /* MY RESOURCES */
   .res-section { margin-bottom: 2.5rem; }
   .res-cert-group { margin-bottom: 1.5rem; }
@@ -479,6 +503,15 @@
       </div>
     </div>
 
+    <!-- RENEWALS DUE -->
+    <div class="renew-section" id="renewSection" style="display:none">
+      <div class="section-header">
+        <h2 class="section-title">Renewals</h2>
+        <a href="renewal.html" class="browse-btn" style="background:var(--gold);color:var(--green-dark);">Log CEU hours</a>
+      </div>
+      <div id="renewList"></div>
+    </div>
+
     <!-- MY CERTIFICATIONS -->
     <div class="section-header">
       <h2 class="section-title">My Certifications</h2>
@@ -576,7 +609,7 @@ async function init() {
   const { data: issuedCerts } = await sb.from('issued_certificates').select('*').eq('user_id', userId);
   const { data: renewals } = await sb.from('cert_renewals')
     .select('*').eq('user_id', userId)
-    .in('status', ['pending','in_grace']);
+    .in('status', ['pending','in_grace','paid_awaiting_ceu']);
 
   if (renewals && renewals.length > 0) {
     const urgent = renewals.filter(r => r.status === 'in_grace');
@@ -610,6 +643,7 @@ async function init() {
 
   renderCerts(enrollments || [], moduleProgress || [], profile);
 
+  renderRenewals(renewals || []);
   renderMyResources(enrollments || [], moduleProgress || [], userId);
 
   document.getElementById('loadingScreen').style.display = 'none';
@@ -764,6 +798,87 @@ async function signOut() {
 const LAUNCH_DATE = new Date('2026-07-30T00:00:00');
 const IS_BEFORE_LAUNCH = new Date() < LAUNCH_DATE;
 let IS_WHITELISTED = false;
+
+// ── RENEWALS ──────────────────────────────────────────────────────────────────
+// Every renewal the member can act on, with a working pay button. Paying opens
+// a Stripe Checkout session created by the create-renewal-checkout function,
+// which runs as the member and can only read their own renewal row. The amount
+// comes from the database, not from this page, so a late fee is always included
+// and the figure cannot be tampered with in the browser.
+function renderRenewals(renewals) {
+  const section = document.getElementById('renewSection');
+  const list = document.getElementById('renewList');
+  if (!section || !list) return;
+  if (!renewals.length) return;
+
+  const esc = t => String(t).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString(undefined,
+    { month: 'long', day: 'numeric', year: 'numeric' });
+
+  const order = { in_grace: 0, pending: 1, paid_awaiting_ceu: 2 };
+  renewals.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9)
+                       || new Date(a.due_date) - new Date(b.due_date));
+
+  list.innerHTML = renewals.map((r, i) => {
+    const name = CERT_TITLES[r.cert_number] || ('Certification ' + r.cert_number);
+    const acronym = CERT_ACRONYMS[r.cert_number] || '';
+    const owed = Math.max(Number(r.total_fee || 0) - Number(r.paid_amount || 0), 0);
+    const late = Number(r.late_fee || 0) > 0;
+
+    let cls, meta, right;
+    if (r.status === 'paid_awaiting_ceu') {
+      cls = 'waiting';
+      meta = 'Paid. Waiting on your continuing education hours.';
+      right = '<a href="renewal.html" class="renew-pay" style="text-decoration:none;display:inline-block">Log hours</a>';
+    } else {
+      cls = r.status === 'in_grace' ? 'grace' : 'due';
+      meta = (r.status === 'in_grace' ? 'Overdue, in grace period. ' : '')
+           + 'Due ' + fmtDate(r.due_date)
+           + (late ? '. Includes a $' + Number(r.late_fee).toFixed(0) + ' late fee' : '');
+      right = `<span class="renew-amt">$${owed.toFixed(2)}</span>
+               <button class="renew-pay" data-renew="${i}">Pay now</button>`;
+    }
+
+    return `<div class="renew-card ${cls}">
+      <div>
+        <div class="renew-name">${esc(acronym)} ${esc(name)}</div>
+        <div class="renew-meta">${esc(meta)}</div>
+      </div>
+      <div class="renew-right">${right}</div>
+      <div class="renew-err" id="renewErr${i}" style="display:none"></div>
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('[data-renew]').forEach(btn => {
+    btn.onclick = async () => {
+      const r = renewals[+btn.dataset.renew];
+      const err = document.getElementById('renewErr' + btn.dataset.renew);
+      err.style.display = 'none';
+      btn.disabled = true;
+      const was = btn.textContent;
+      btn.textContent = 'Opening Stripe...';
+      try {
+        const { data, error } = await sb.functions.invoke('create-renewal-checkout', {
+          body: { cert_number: r.cert_number, origin: window.location.origin }
+        });
+        if (error || !data?.url) {
+          throw new Error(data?.error || error?.message || 'could not start checkout');
+        }
+        window.location.href = data.url;
+        return;
+      } catch (e) {
+        err.textContent = 'We could not open the payment page: ' + e.message
+          + '. Please try again, or email admin@midamericawatershed.org.';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = was;
+      }
+    };
+  });
+
+  section.style.display = 'block';
+}
 
 // ── MY RESOURCES ──────────────────────────────────────────────────────────────
 // Every resource for the certifications this user is enrolled in. The ones they
