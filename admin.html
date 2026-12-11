@@ -343,13 +343,39 @@
         </div>
       </div>
 
-      <!-- CEU SUBMISSIONS PENDING REVIEW -->
+      <!-- OPEN CEU AUDITS -->
       <div style="margin-top:2.5rem;">
         <div class="toolbar">
           <div class="toolbar-left">
-            <h2 class="section-title">CEU Submissions — Pending Review</h2>
+            <h2 class="section-title">Open CEU Audits</h2>
           </div>
-          <button class="export-btn" onclick="runAuditSelection()">🎲 Run Audit Selection (5–10%)</button>
+          <button class="export-btn" onclick="runAuditSelection()">Run audit selection</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Cert</th>
+                <th>Opened</th>
+                <th>Hours held</th>
+                <th>Activities under audit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CEU ACTIVITY -->
+      <div style="margin-top:2.5rem;">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <h2 class="section-title">Recent CEU Activity</h2>
+          </div>
+          <button class="export-btn" onclick="exportCeuCSV()">Export CEU activity CSV</button>
         </div>
 
         <div class="table-wrap">
@@ -362,8 +388,8 @@
                 <th>Title</th>
                 <th>Date</th>
                 <th>Hours</th>
-                <th>Description</th>
                 <th>Status</th>
+                <th>Document</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -407,6 +433,8 @@ let allPurchases = [];
 let allExamAttempts = [];
 let allRenewals = [];
 let allCeuActivities = [];
+let allAudits = [];
+let allTerms = {};
 let filteredUsers = [];
 
 // ── ADMIN LOGIN ──────────────────────────────────────────────────
@@ -474,14 +502,17 @@ async function checkSession() {
 // ── LOAD DATA ────────────────────────────────────────────────────
 async function loadData() {
   try {
-    const [profilesRes, enrollRes, certsRes, purchasesRes, examRes, renewalsRes, ceuRes] = await Promise.all([
+    const [profilesRes, enrollRes, certsRes, purchasesRes, examRes, renewalsRes, ceuRes,
+           auditRes, termsRes] = await Promise.all([
       sb.from('profiles').select('*').order('created_at', { ascending: false }),
       sb.from('cert_enrollments').select('*'),
       sb.from('issued_certificates').select('*'),
       sb.from('purchases').select('*'),
       sb.from('exam_attempts').select('*'),
       sb.from('cert_renewals').select('*').order('due_date', { ascending: true }),
-      sb.from('ceu_activities').select('*').eq('status','submitted').order('submitted_at', { ascending: false })
+      sb.from('ceu_activities').select('*').order('submitted_at', { ascending: false }).limit(300),
+      sb.from('ceu_audits').select('*').eq('status','pending').order('selected_at', { ascending: false }),
+      sb.from('renewal_terms').select('*')
     ]);
 
     allUsers = profilesRes.data || [];
@@ -491,12 +522,16 @@ async function loadData() {
     allExamAttempts = examRes.data || [];
     allRenewals = renewalsRes.data || [];
     allCeuActivities = ceuRes.data || [];
+    allAudits = auditRes.data || [];
+    allTerms = {};
+    (termsRes.data || []).forEach(t => { allTerms[t.cert_number] = t; });
     filteredUsers = [...allUsers];
 
     updateStats();
     renderTable(filteredUsers);
     renderRenewalTable(allRenewals);
     renderCeuTable(allCeuActivities);
+    renderAuditTable(allAudits);
     loadWhitelist();
     loadComps();
 
@@ -719,25 +754,18 @@ function exportCSV() {
 
     return [
       `#${u.user_number}`,
-      `"${u.full_name}"`,
+      u.full_name || '',
       u.email,
       u.phone || '',
-      `"${u.address || ''}"`,
+      u.address || '',
       new Date(u.created_at).toLocaleDateString(),
       certStatus(1), certStatus(2), certStatus(3), certStatus(4),
       certsEarned,
       `$${totalPurchases.toFixed(2)}`
-    ].join(',');
+    ];
   });
 
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `MidAmericaWatershed-Users-${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadCSV('MidAmericaWatershed-Users', headers, rows);
 }
 
 // ── RENEWAL TABLE ────────────────────────────────────────────────
@@ -762,20 +790,23 @@ function renderRenewalTable(renewals) {
     else if (daysUntilDue <= 30) statusBadge = '<span class="badge badge-progress">Due Soon</span>';
     else statusBadge = '<span class="badge badge-passed">Current</span>';
 
-    const ceuBar = `<div style="font-size:0.78rem">${r.ceu_hours_submitted || 0}/8h</div>
+    const reqH = allTerms[r.cert_number]?.ceu_hours || 8;
+    const gotH = parseFloat(r.ceu_hours_submitted || 0);
+    const ceuBar = `<div style="font-size:0.78rem">${gotH}/${reqH}h</div>
       <div style="height:4px;background:#f1f0eb;border-radius:99px;width:60px;margin-top:2px;">
-        <div style="height:100%;border-radius:99px;background:var(--green-dark);width:${Math.min(100,(r.ceu_hours_submitted||0)/8*100)}%"></div>
+        <div style="height:100%;border-radius:99px;background:var(--green-dark);width:${Math.min(100, gotH/reqH*100)}%"></div>
       </div>`;
 
     const ceuStatus = r.ceu_approved
-      ? '<span class="badge badge-passed">Approved</span>'
-      : r.ceu_submitted
-      ? '<span class="badge badge-progress">Submitted</span>'
-      : '<span class="badge badge-none">Pending</span>';
+      ? '<span class="badge badge-passed">Met</span>'
+      : r.selected_for_audit
+      ? '<span class="badge badge-progress">Under audit</span>'
+      : gotH > 0
+      ? '<span class="badge badge-progress">Part way</span>'
+      : '<span class="badge badge-none">Nothing logged</span>';
 
     const actions = `
       ${r.status === 'in_grace' || r.status === 'revoked' ? `<button class="action-btn btn-reset" onclick="adminResetRenewal('${r.id}','${r.user_id}',${r.cert_number})">Reset</button>` : ''}
-      ${r.ceu_submitted && !r.ceu_approved ? `<button class="action-btn btn-view" onclick="approveCeu('${r.id}')">✓ CEU</button>` : ''}
       <button class="action-btn btn-view" onclick="viewUser('${r.user_id}')">User</button>`;
 
     return `<tr>
@@ -800,117 +831,189 @@ function filterRenewals(status) {
 }
 
 async function adminResetRenewal(renewalId, userId, certNum) {
-  if (!confirm(`Reset renewal for Cert ${certNum}? This will mark it as pending and reset fees.`)) return;
+  const t0 = allTerms[certNum] || {};
+  if (!confirm(`Reset renewal for Cert ${certNum}? It goes back to pending, the late fee is cleared, `
+    + `the fee returns to $${t0.base_fee ?? 120} and the due date moves out `
+    + `${t0.term_months ?? 12} months.`)) return;
   try {
-    await sb.from('cert_renewals').update({
+    const t = allTerms[certNum] || {};
+    const base = parseFloat(t.base_fee ?? 120);
+    const months = parseInt(t.term_months ?? 12, 10);
+    const graceDays = parseInt(t.grace_days ?? 30, 10);
+    const due = new Date(); due.setMonth(due.getMonth() + months);
+    const grace = new Date(due); grace.setDate(grace.getDate() + graceDays);
+
+    const { error } = await sb.from('cert_renewals').update({
       status: 'pending',
+      base_fee: base,
       late_fee: 0,
-      total_fee: certNum === 4 ? 120 : 75,
-      due_date: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
-      grace_end_date: certNum === 4
-        ? new Date(Date.now() + 730*24*60*60*1000).toISOString().split('T')[0]
-        : new Date(Date.now() + 395*24*60*60*1000).toISOString().split('T')[0]
+      total_fee: base,
+      due_date: due.toISOString().split('T')[0],
+      grace_end_date: grace.toISOString().split('T')[0]
     }).eq('id', renewalId);
+    if (error) throw error;
     alert('Renewal reset successfully.');
     loadData();
   } catch(e) { alert('Error: ' + e.message); }
 }
 
-async function approveCeu(renewalId) {
-  if (!confirm('Approve all CEU activities for this renewal?')) return;
-  try {
-    await sb.from('cert_renewals').update({
-      ceu_approved: true,
-      ceu_approved_at: new Date().toISOString()
-    }).eq('id', renewalId);
-    await sb.from('ceu_activities').update({ status: 'approved' }).eq('renewal_id', renewalId);
-    alert('CEU activities approved.');
-    loadData();
-  } catch(e) { alert('Error: ' + e.message); }
+
+// ── CEU ACTIVITY AND AUDITS ────────────────────────────
+const ACTIVITY_LABELS = {
+  study_coursework: 'Study / Coursework',
+  gi_work: 'GI Work',
+  conference_presentation: 'Conference Presentation',
+  publication: 'Publication',
+  teaching: 'Teaching',
+  committee_board: 'Committee / Board',
+  other: 'Other'
+};
+
+// These are the only two statuses recompute_renewal_ceu counts.
+const CEU_COUNTS = ['approved', 'audit_passed'];
+
+const CEU_STATUS = {
+  approved:          ['Counted',      'badge-passed'],
+  audit_passed:      ['Audit passed', 'badge-passed'],
+  flagged_for_audit: ['Under audit',  'badge-progress'],
+  audit_failed:      ['Audit failed', 'badge-locked'],
+  submitted:         ['Submitted',    'badge-progress']
+};
+
+function userLine(userId) {
+  const u = allUsers.find(x => x.id === userId);
+  return `<div class="user-name">${escHtml(u?.full_name || 'no name')}</div>
+          <div class="user-email">${escHtml(u?.email || '')}</div>`;
 }
 
-// ── CEU SUBMISSIONS TABLE ────────────────────────────────────────
 function renderCeuTable(activities) {
   const tbody = document.getElementById('ceuTableBody');
+  if (!tbody) return;
   if (!activities || activities.length === 0) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No pending CEU submissions.</td></tr>';
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No CEU activity logged yet.</td></tr>';
     return;
   }
 
-  const ACTIVITY_LABELS = {
-    study_coursework: 'Study / Coursework',
-    gi_work: 'GI Work',
-    conference_presentation: 'Conference Presentation',
-    publication: 'Publication',
-    teaching: 'Teaching',
-    committee_board: 'Committee / Board',
-    other: 'Other'
-  };
-
   tbody.innerHTML = activities.map(a => {
-    const user = allUsers.find(u => u.id === a.user_id);
-    const date = new Date(a.activity_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-
+    const [label, cls] = CEU_STATUS[a.status] || [a.status, 'badge-progress'];
+    const date = new Date(a.activity_date + 'T00:00:00')
+      .toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
     return `<tr>
-      <td>
-        <div class="user-name">${user?.full_name || '—'}</div>
-        <div class="user-email">${user?.email || ''}</div>
-      </td>
+      <td>${userLine(a.user_id)}</td>
       <td><span class="badge badge-passed">Cert ${a.cert_number}</span></td>
-      <td style="font-size:0.82rem">${ACTIVITY_LABELS[a.activity_type] || a.activity_type}</td>
-      <td style="font-size:0.82rem;max-width:180px">${a.activity_title}</td>
+      <td style="font-size:0.82rem">${escHtml(ACTIVITY_LABELS[a.activity_type] || a.activity_type)}</td>
+      <td style="font-size:0.82rem;max-width:200px">${escHtml(a.activity_title)}</td>
       <td style="font-size:0.82rem;white-space:nowrap">${date}</td>
       <td style="font-weight:600;color:var(--green-dark)">${a.ceu_hours}h</td>
-      <td style="font-size:0.78rem;max-width:200px;color:var(--text-muted)">${a.activity_description?.substring(0,100)}${a.activity_description?.length > 100 ? '...' : ''}</td>
-      <td><span class="badge badge-progress">Submitted</span></td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td>${a.evidence_path
+            ? `<button class="action-btn btn-view" onclick="openEvidence('${a.evidence_path}')">View</button>`
+            : '<span style="color:var(--text-muted);font-size:0.78rem">none</span>'}</td>
+      <td>${a.status === 'audit_failed' || a.status === 'flagged_for_audit'
+            ? `<button class="action-btn btn-view" onclick="restoreCeuActivity('${a.id}')">Restore</button>`
+            : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAuditTable(audits) {
+  const tbody = document.getElementById('auditTableBody');
+  if (!tbody) return;
+  if (!audits || audits.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No audits open.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = audits.map(ad => {
+    const held = allCeuActivities.filter(a => a.renewal_id === ad.renewal_id
+                                           && a.status === 'flagged_for_audit');
+    const hours = held.reduce((s, a) => s + parseFloat(a.ceu_hours), 0);
+    const opened = new Date(ad.selected_at)
+      .toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const list = held.map(a => `
+      <div style="font-size:0.78rem;margin-bottom:0.15rem;">
+        ${escHtml(a.activity_title)} \u00b7 ${a.ceu_hours}h
+        ${a.evidence_path
+          ? `<button class="action-btn btn-view" style="margin-left:0.3rem"
+                     onclick="openEvidence('${a.evidence_path}')">doc</button>`
+          : '<span style="color:var(--text-muted)"> \u00b7 no document</span>'}
+      </div>`).join('') || '<span style="color:var(--text-muted);font-size:0.78rem">none</span>';
+
+    return `<tr>
+      <td>${userLine(ad.user_id)}</td>
+      <td><span class="badge badge-passed">Cert ${ad.cert_number}</span></td>
+      <td style="font-size:0.82rem;white-space:nowrap">${opened}</td>
+      <td style="font-weight:600;color:var(--green-dark)">${hours}h</td>
+      <td style="max-width:280px">${list}</td>
       <td style="display:flex;gap:0.3rem;">
-        <button class="action-btn btn-view" onclick="approveCeuActivity('${a.id}')">✓ Approve</button>
-        <button class="action-btn btn-reset" onclick="flagCeuActivity('${a.id}')">🔍 Audit</button>
+        <button class="action-btn btn-view" onclick="resolveAudit('${ad.id}', true)">Pass</button>
+        <button class="action-btn btn-reset" onclick="resolveAudit('${ad.id}', false)">Fail</button>
       </td>
     </tr>`;
   }).join('');
 }
 
-async function approveCeuActivity(activityId) {
-  try {
-    await sb.from('ceu_activities').update({
-      status: 'approved',
-      reviewed_at: new Date().toISOString()
-    }).eq('id', activityId);
-    alert('Activity approved.');
-    loadData();
-  } catch(e) { alert('Error: ' + e.message); }
+// The bucket is private, so open through a short-lived signed link.
+async function openEvidence(path) {
+  const { data, error } = await sb.storage.from('ceu-evidence').createSignedUrl(path, 120);
+  if (error || !data) { alert('That document could not be opened.'); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
 }
 
-async function flagCeuActivity(activityId) {
-  try {
-    await sb.from('ceu_activities').update({
-      status: 'flagged_for_audit',
-      reviewed_at: new Date().toISOString()
-    }).eq('id', activityId);
-    alert('Activity flagged for audit. User will be notified.');
-    loadData();
-  } catch(e) { alert('Error: ' + e.message); }
-}
-
+// Put a share of renewals with countable hours under audit. The database picks
+// them at random and holds their hours until the audit is closed.
 async function runAuditSelection() {
-  const submitted = allRenewals.filter(r => r.ceu_submitted && !r.ceu_approved && !r.selected_for_audit);
-  if (submitted.length === 0) { alert('No eligible renewals for audit selection.'); return; }
-
-  const auditCount = Math.max(1, Math.ceil(submitted.length * 0.075)); // ~7.5%
-  const shuffled = submitted.sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, auditCount);
-
-  if (!confirm(`Select ${auditCount} renewal(s) for audit (7.5% of ${submitted.length} eligible)? This will flag their CEU submissions for review.`)) return;
-
+  const pct = parseFloat(prompt('What share of eligible renewals should be audited, in percent?', '7.5'));
+  if (!pct || pct <= 0 || pct > 100) return;
   try {
-    for (const r of selected) {
-      await sb.from('cert_renewals').update({ selected_for_audit: true }).eq('id', r.id);
-      await sb.from('ceu_activities').update({ status: 'flagged_for_audit' }).eq('renewal_id', r.id);
-    }
-    alert(`${auditCount} renewal(s) selected for audit.`);
+    const { data, error } = await sb.rpc('admin_select_ceu_audits', { p_percent: pct });
+    if (error) throw error;
+    alert(data.opened > 0
+      ? `${data.opened} of ${data.eligible} eligible renewal(s) placed under audit.`
+      : (data.message || 'Nothing eligible for audit right now.'));
     loadData();
-  } catch(e) { alert('Error: ' + e.message); }
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+async function resolveAudit(auditId, passed) {
+  const verb = passed ? 'pass' : 'fail';
+  const notes = prompt(`Notes for this audit (optional). Closing it as ${verb}.`, '');
+  if (notes === null) return;
+  if (!passed && !confirm('Failing an audit removes those hours from the renewal. Continue?')) return;
+  try {
+    const { data, error } = await sb.rpc('admin_resolve_ceu_audit',
+      { p_audit: auditId, p_passed: passed, p_notes: notes || null });
+    if (error) throw error;
+    alert(`Audit closed as ${data.result}. Hours now counting: ${data.hours_counting}. `
+        + `Requirement met: ${data.requirement_met ? 'yes' : 'no'}.`
+        + (data.renewal_closed ? ' The renewal is now complete.' : ''));
+    loadData();
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+// Put a single activity back to counting, for a case handled outside the system.
+async function restoreCeuActivity(activityId) {
+  if (!confirm('Restore this activity so its hours count again?')) return;
+  try {
+    const { error } = await sb.from('ceu_activities').update({
+      status: 'approved', reviewed_by: (await sb.auth.getUser()).data.user?.id || null,
+      reviewed_at: new Date().toISOString()
+    }).eq('id', activityId);
+    if (error) throw error;
+    loadData();
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+function exportCeuCSV() {
+  const headers = ['Name','Email','Cert','Type','Title','Date','Hours','Status','Organization','Document'];
+  const rows = allCeuActivities.map(a => {
+    const u = allUsers.find(x => x.id === a.user_id);
+    return [u?.full_name || '', u?.email || '', a.cert_number,
+            ACTIVITY_LABELS[a.activity_type] || a.activity_type, a.activity_title,
+            a.activity_date, a.ceu_hours, a.status, a.organization || '',
+            a.evidence_path ? 'yes' : 'no'];
+  });
+  downloadCSV('mawa-ceu-activity', headers, rows);
 }
 
 // ── EXPORT RENEWALS CSV ──────────────────────────────────────────
@@ -930,25 +1033,35 @@ function exportRenewalsCSV() {
       `$${r.base_fee}`,
       `$${r.late_fee}`,
       `$${r.total_fee}`,
-      `${r.ceu_hours_submitted || 0}/8`,
+      `${r.ceu_hours_submitted || 0}/${allTerms[r.cert_number]?.ceu_hours || 8}`,
       r.ceu_approved ? 'Yes' : 'No',
       r.selected_for_audit ? 'Yes' : 'No'
-    ].join(',');
+    ];
   });
 
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `MidAmericaWatershed-Renewals-${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadCSV('MidAmericaWatershed-Renewals', headers, rows);
 }
 
 // ── COMPLIMENTARY CERTIFICATIONS (VIP) ───────────────────────────
 const COMP_ACR = { 1: 'CGIPD', 2: 'CGIIC', 3: 'CGIMM' };
 let allComps = [];
+
+function csvCell(v) {
+  const t = v == null ? '' : String(v);
+  return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+
+function downloadCSV(nameStem, headers, rows) {
+  const csv = [headers.map(csvCell).join(','),
+               ...rows.map(r => r.map(csvCell).join(','))].join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${nameStem}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 function escHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
