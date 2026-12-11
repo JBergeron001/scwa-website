@@ -496,7 +496,7 @@
         <h2 class="section-title">My Resources</h2>
       </div>
       <p style="color:#6b7280;font-size:0.88rem;margin:-0.6rem 0 1.2rem;">
-        Every form, worksheet and reference for the certifications you are enrolled in. Yours to open or download any time.
+        Everything from the modules you have passed, yours to open or download any time. More appears here as you complete each module.
       </p>
       <div id="resGroups"></div>
     </div>
@@ -610,7 +610,7 @@ async function init() {
 
   renderCerts(enrollments || [], moduleProgress || [], profile);
 
-  renderMyResources(enrollments || [], userId);
+  renderMyResources(enrollments || [], moduleProgress || [], userId);
 
   document.getElementById('loadingScreen').style.display = 'none';
   document.getElementById('dashContent').style.display = 'block';
@@ -771,13 +771,21 @@ let IS_WHITELISTED = false;
 // list doubles as a record of what they have used. Files are private: each click
 // mints a signed link that lives for a minute. The storage policy, not this code,
 // is what stops anyone reading a certification they are not enrolled in.
-async function renderMyResources(enrollments, userId) {
+async function renderMyResources(enrollments, moduleProgress, userId) {
   const section = document.getElementById('resSection');
   const host = document.getElementById('resGroups');
   if (!section || !host || typeof COURSE_RESOURCES === 'undefined') return;
 
+  // A resource appears here only once the student has passed the module it came
+  // from. Until then it is still offered inside that module in the course viewer.
+  const passed = new Set((moduleProgress || [])
+    .filter(m => m.quiz_passed)
+    .map(m => m.cert_number + '|' + m.module_number));
+
   const certs = [...new Set((enrollments || []).map(e => e.cert_number))]
-    .filter(c => COURSE_RESOURCES[c]).sort((a, b) => a - b);
+    .filter(c => COURSE_RESOURCES[c])
+    .filter(c => Object.keys(COURSE_RESOURCES[c]).some(mn => passed.has(c + '|' + mn)))
+    .sort((a, b) => a - b);
   if (!certs.length) return;
 
   let opens = [];
@@ -793,7 +801,9 @@ async function renderMyResources(enrollments, userId) {
   let total = 0;
   host.innerHTML = certs.map(cert => {
     const mods = COURSE_RESOURCES[cert];
-    const cards = Object.keys(mods).map(Number).sort((a, b) => a - b).flatMap(mn => {
+    const cards = Object.keys(mods).map(Number).sort((a, b) => a - b)
+      .filter(mn => passed.has(cert + '|' + mn))
+      .flatMap(mn => {
       const titles = CERT_MODULES[cert] || [];
       const label = `Module ${mn}` + (titles[mn - 1] ? ' · ' + titles[mn - 1] : '');
       const items = mods[mn].slice().sort((a, b) => {
