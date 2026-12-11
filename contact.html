@@ -22,7 +22,7 @@
       <p style="color:var(--text-muted);font-size:1rem;max-width:480px;margin:0 auto">Questions about enrollment, certification requirements, group pricing, or technical support — we're here to help.</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-bottom:1.5rem">
-      <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.375rem;display:flex;align-items:flex-start;gap:12px"><div style="width:40px;height:40px;background:var(--green-light);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--green-dark);font-size:1.125rem;flex-shrink:0"><i class="ti ti-mail"></i></div><div><div style="font-weight:600;font-size:0.9375rem;margin-bottom:3px">Email</div><a href="mailto:info@midamericawatershed.org" style="color:var(--green);font-size:0.875rem">info@midamericawatershed.org</a></div></div>
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.375rem;display:flex;align-items:flex-start;gap:12px"><div style="width:40px;height:40px;background:var(--green-light);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--green-dark);font-size:1.125rem;flex-shrink:0"><i class="ti ti-mail"></i></div><div><div style="font-weight:600;font-size:0.9375rem;margin-bottom:3px">Email</div><a href="mailto:admin@midamericawatershed.org" style="color:var(--green);font-size:0.875rem">admin@midamericawatershed.org</a></div></div>
       <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.375rem;display:flex;align-items:flex-start;gap:12px"><div style="width:40px;height:40px;background:var(--green-light);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--green-dark);font-size:1.125rem;flex-shrink:0"><i class="ti ti-clock"></i></div><div><div style="font-weight:600;font-size:0.9375rem;margin-bottom:3px">Response time</div><div style="font-size:0.875rem;color:var(--text-muted)">Within one business day</div></div></div>
     </div>
     <div class="form-card">
@@ -32,7 +32,7 @@
       <div class="form-group"><label class="form-label">Topic</label><select class="form-input form-select" id="cTopic"><option>Enrollment question</option><option>Group / organizational pricing</option><option>Technical support</option><option>Certification content</option><option>Other</option></select></div>
       <div class="form-group"><label class="form-label">Message *</label><textarea class="form-input" id="cMsg" rows="5" placeholder="How can we help you?"></textarea></div>
       <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="sendContact()">Send message <i class="ti ti-arrow-right"></i></button>
-      <p id="cNote" style="font-size:0.85rem;color:var(--text-muted);margin-top:0.75rem;text-align:center">This opens your email app with your message filled in. You can also write to <a href="mailto:info@midamericawatershed.org">info@midamericawatershed.org</a>.</p>
+      <p id="cNote" style="font-size:0.85rem;color:var(--text-muted);margin-top:0.75rem;text-align:center">This opens your email app with your message filled in. You can also write to <a href="mailto:admin@midamericawatershed.org">admin@midamericawatershed.org</a>.</p>
     </div>
   </div>
 </div>
@@ -45,9 +45,9 @@ function sendContact() {
   if (!first || !last || !email || !msg) { note.style.color = '#c0392b'; note.textContent = 'Please fill in your name, email and message.'; return; }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { note.style.color = '#c0392b'; note.textContent = 'Please enter a valid email address.'; return; }
   const body = `${msg}\n\n— ${first} ${last}\n${email}`;
-  window.location.href = `mailto:info@midamericawatershed.org?subject=${encodeURIComponent('Website inquiry: ' + topic)}&body=${encodeURIComponent(body)}`;
+  window.location.href = `mailto:admin@midamericawatershed.org?subject=${encodeURIComponent('Website inquiry: ' + topic)}&body=${encodeURIComponent(body)}`;
   note.style.color = 'var(--text-muted)';
-  note.innerHTML = 'Your email app should open with your message. If it does not, email <a href="mailto:info@midamericawatershed.org">info@midamericawatershed.org</a> directly.';
+  note.innerHTML = 'Your email app should open with your message. If it does not, email <a href="mailto:admin@midamericawatershed.org">admin@midamericawatershed.org</a> directly.';
 }
 </script>
 </body></html>
