@@ -97,6 +97,25 @@
 
   .signout-btn:hover { background: rgba(255,255,255,0.2); }
 
+  /* Shown only to accounts with the admin flag. The admin page checks for
+     itself, so this is a shortcut, not the gate. */
+  .admin-link {
+    display: none;
+    align-items: center;
+    background: var(--gold);
+    color: var(--green-dark);
+    border: 1px solid var(--gold);
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+  .admin-link:hover { filter: brightness(0.93); }
+
   /* MAIN */
   main {
     max-width: 1100px;
@@ -392,6 +411,7 @@
   </a>
   <div class="nav-right">
     <div class="nav-user" id="navUser">Welcome, <span id="navName">...</span></div>
+    <a href="admin.html" class="admin-link" id="adminLink">Admin</a>
     <button class="signout-btn" onclick="signOut()">Sign out</button>
   </div>
 </nav>
@@ -490,6 +510,13 @@ async function init() {
       return;
     }
     profile = created;
+  }
+
+  // The admin shortcut appears only for admin accounts. admin.html checks the
+  // same flag itself before it shows anything, so this only saves typing a URL.
+  if (profile.is_admin) {
+    const link = document.getElementById('adminLink');
+    if (link) link.style.display = 'inline-flex';
   }
 
   // Unlock any complimentary (VIP) certifications reserved for this email
