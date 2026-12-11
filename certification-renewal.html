@@ -306,6 +306,24 @@ footer a{color:#b9c6d8;text-decoration:none;display:block;padding:4px 0}footer a
 .rcta h2{color:#fff;font-size:clamp(26px,3vw,36px);margin:0 0 10px}
 .rcta p{color:rgba(255,255,255,.85);margin:0 auto 22px;max-width:56ch}
 @media(max-width:820px){.glance{grid-template-columns:1fr}}
+.catlist{display:grid;gap:16px}
+.catbig{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.cathead{display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:8px}
+.cathead h3{font:700 19px var(--sans);color:var(--navy);margin:0}
+.rule{font:600 13px var(--sans);color:var(--green-2);background:#eaf6f0;border:1px solid #cfe8dc;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.catbig>p{margin:0 0 12px;color:var(--ink-soft);font-size:15.5px;line-height:1.6}
+.catbig ul{margin:0 0 12px;padding-left:20px;columns:2;column-gap:34px}
+.catbig li{color:var(--ink-soft);font-size:15px;line-height:1.55;margin-bottom:6px;break-inside:avoid}
+.catbig .keep{margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink-soft)}
+.catbig .keep b{color:var(--navy)}
+.rules-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.rulebox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px;border-top:4px solid var(--green)}
+.rulebox.no{border-top-color:#b4452f}
+.rulebox h3{font:700 18px var(--sans);color:var(--navy);margin:0 0 12px}
+.rulebox ul{margin:0;padding-left:20px}
+.rulebox li{color:var(--ink-soft);font-size:15px;line-height:1.6;margin-bottom:9px}
+.rulebox li b{color:var(--navy)}
+@media(max-width:860px){.catbig ul{columns:1}.rules-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -377,18 +395,129 @@ footer a{color:#b9c6d8;text-decoration:none;display:block;padding:4px 0}footer a
     <div class="head reveal">
       <span class="eyebrow">The hours</span>
       <h2>What counts toward your continuing education</h2>
-      <p>Eight hours a year for each of the first three credentials, twelve for the Master. The point is that you stayed in the field, not that you sat in a particular room. Seven kinds of activity count, and most professionals meet the requirement through work they would be doing anyway.</p>
+      <p>Eight hours a year for each of the first three credentials, twelve for the Master. The point is that you stayed in the field, not that you sat in a particular room. Seven categories count, and most professionals meet the requirement through work they would be doing anyway.</p>
     </div>
-    <div class="cats reveal">
-      <div class="cat"><h3>Study, coursework or training</h3><p>Courses, webinars, workshops, conference sessions and technical training related to green infrastructure or stormwater practice.</p></div>
-      <div class="cat"><h3>Active green infrastructure work</h3><p>Designing, reviewing, building, inspecting or maintaining green infrastructure as part of your job.</p></div>
-      <div class="cat"><h3>Presenting at a conference or seminar</h3><p>Speaking, presenting a poster, or sitting on a panel on a green infrastructure subject.</p></div>
-      <div class="cat"><h3>Writing or publishing</h3><p>An article, technical paper, guidance document, chapter or book on green infrastructure practice.</p></div>
-      <div class="cat"><h3>Teaching or instructing</h3><p>Leading a course, training a crew, or instructing others in green infrastructure design, construction or maintenance.</p></div>
-      <div class="cat"><h3>Committee or board service</h3><p>Serving on a technical committee, standards body, watershed board or advisory group.</p></div>
-      <div class="cat"><h3>Other professional activity</h3><p>Anything else that genuinely kept your practice current. Describe it and we will tell you if it counts.</p></div>
+
+    <div class="catlist reveal">
+      <div class="catbig">
+        <div class="cathead"><h3>1. Study, coursework or training</h3><span class="rule">1 hour per contact hour</span></div>
+        <p>Learning delivered by someone else, in person or online, on a subject connected to green infrastructure or stormwater practice.</p>
+        <ul>
+          <li>Conference sessions, technical tracks and pre-conference workshops</li>
+          <li>Webinars and online courses from a professional body, university or agency</li>
+          <li>Manufacturer or agency technical training with real instructional content</li>
+          <li>University or extension courses, credit or non-credit</li>
+          <li>Certification courses in an adjacent field: erosion control, floodplain management, arboriculture, soils, wetlands</li>
+          <li>Structured self-study of a technical manual or standard, where you can show what you studied</li>
+        </ul>
+        <p class="keep"><b>Keep:</b> certificate of completion, agenda with session times, or a registration confirmation showing the hours.</p>
+      </div>
+
+      <div class="catbig">
+        <div class="cathead"><h3>2. Active work in green infrastructure</h3><span class="rule">Up to 4 hours per project</span></div>
+        <p>Doing the work itself, on real projects, during the renewal year. Log the project rather than the hours you billed to it.</p>
+        <ul>
+          <li>Designing or sizing a green infrastructure practice, or producing the calculations behind one</li>
+          <li>Reviewing plans or a stormwater submittal against local criteria</li>
+          <li>Building, installing or supervising construction of a practice</li>
+          <li>Inspecting during construction, at closeout, or on a maintenance cycle</li>
+          <li>Maintaining, retrofitting or rehabilitating an existing practice</li>
+          <li>Writing a maintenance plan, inspection protocol or as-built documentation</li>
+          <li>Monitoring performance, sampling, or analysing results from a practice in service</li>
+        </ul>
+        <p class="keep"><b>Keep:</b> the project name and your role. A plan sheet, inspection report or work order is ideal.</p>
+      </div>
+
+      <div class="catbig">
+        <div class="cathead"><h3>3. Presenting at a conference or seminar</h3><span class="rule">2 hours per presentation</span></div>
+        <p>Preparing and delivering material to a professional audience. The preparation is the learning, which is why a presentation is worth more than attending one.</p>
+        <ul>
+          <li>A conference session, technical paper presentation or poster</li>
+          <li>Sitting on a panel or moderating a technical session</li>
+          <li>Presenting to a city council, board, watershed group or professional chapter</li>
+          <li>Leading a project tour or field demonstration</li>
+        </ul>
+        <p class="keep"><b>Keep:</b> the program or agenda showing your name, or your slides with the date and venue.</p>
+      </div>
+
+      <div class="catbig">
+        <div class="cathead"><h3>4. Writing or publishing</h3><span class="rule">Up to 4 hours per piece</span></div>
+        <p>Putting something on the record that others in the field can use.</p>
+        <ul>
+          <li>A technical paper, journal article or conference proceedings paper</li>
+          <li>A chapter, book or substantial section of a design manual</li>
+          <li>A guidance document, specification or standard for an agency or employer</li>
+          <li>A substantive technical article in a trade publication or professional newsletter</li>
+          <li>A detailed case study or project write-up made available to others</li>
+        </ul>
+        <p class="keep"><b>Keep:</b> the publication reference, a link, or a copy of the piece.</p>
+      </div>
+
+      <div class="catbig">
+        <div class="cathead"><h3>5. Teaching or instructing</h3><span class="rule">1 hour per hour taught, first delivery only</span></div>
+        <p>Teaching others, whether in a classroom, a training room or on site. Repeating the same material in the same renewal year does not count twice.</p>
+        <ul>
+          <li>Teaching a course, module or workshop on green infrastructure practice</li>
+          <li>Training a crew, inspection staff or plan reviewers</li>
+          <li>Guest lecturing at a university or technical college</li>
+          <li>Mentoring formally through a professional body's structured program</li>
+          <li>Developing new course or training material that others will deliver</li>
+        </ul>
+        <p class="keep"><b>Keep:</b> the course outline or syllabus, and something showing the date and audience.</p>
+      </div>
+
+      <div class="catbig">
+        <div class="cathead"><h3>6. Committee or board service</h3><span class="rule">1 hour per meeting, up to 4 a year</span></div>
+        <p>Service where green infrastructure, stormwater or watershed practice is genuinely the subject.</p>
+        <ul>
+          <li>A technical or standards committee of a professional association</li>
+          <li>A watershed board, stormwater advisory committee or MS4 working group</li>
+          <li>A municipal planning, stormwater or sustainability commission</li>
+          <li>A conference technical program or abstract review committee</li>
+          <li>A certification or credentialing committee, including this one</li>
+        </ul>
+        <p class="keep"><b>Keep:</b> meeting minutes, an appointment letter, or a roster showing your name.</p>
+      </div>
+
+      <div class="catbig">
+        <div class="cathead"><h3>7. Other professional activity</h3><span class="rule">Hours as justified</span></div>
+        <p>Anything else that genuinely kept your practice current and does not fit the six above. Describe what it was and what you took from it, and we will tell you whether it counts.</p>
+        <ul>
+          <li>Site visits and tours of completed green infrastructure projects</li>
+          <li>Research, pilot studies or testing programs</li>
+          <li>Reviewing papers or abstracts for a technical publication or conference</li>
+          <li>Developing a tool, model, spreadsheet or dataset others can use</li>
+          <li>Technical volunteering: design assistance for a nonprofit, school or community group</li>
+        </ul>
+        <p class="keep"><b>Keep:</b> whatever shows it happened. If you are unsure, attach what you have and write a sentence of context.</p>
+      </div>
     </div>
-    <p class="note reveal"><b>One activity can carry at most four hours.</b> A single conference cannot satisfy a whole year on its own, so you will log at least two activities for an individual credential and at least three for the Master. Hours apply to the renewal period you are in and do not carry forward to the next one.</p>
+
+    <div class="rules-row reveal">
+      <div class="rulebox">
+        <h3>How hours are counted</h3>
+        <ul>
+          <li>One hour means one hour of real time, rounded to the nearest half hour.</li>
+          <li><b>No single activity can carry more than four hours.</b> So you will log at least two activities for an individual credential, and at least three for the Master.</li>
+          <li>Hours apply to the renewal period you are in. They do not carry forward.</li>
+          <li>The same activity cannot be claimed twice, and cannot be claimed against two credentials at once.</li>
+          <li>Hours can come from any one category or a mix. Nothing requires you to spread them.</li>
+        </ul>
+      </div>
+      <div class="rulebox no">
+        <h3>What does not count</h3>
+        <ul>
+          <li>Time spent earning the certification itself, or retaking it.</li>
+          <li>Travel, lodging and time spent getting to an event.</li>
+          <li>Sales meetings and product demonstrations with no technical content.</li>
+          <li>Routine administration: scheduling, invoicing, procurement, timesheets.</li>
+          <li>Repeating a course or delivering the same training twice in one renewal year.</li>
+          <li>General business, safety or HR training with no green infrastructure content.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="note reveal">If something is not on this list and you think it should count, log it under <b>Other professional activity</b> with a clear description. We would rather look at it than have you leave it out. Questions go to <a href="mailto:admin@midamericawatershed.org">admin@midamericawatershed.org</a>.</p>
   </div>
 </section>
 
