@@ -220,6 +220,37 @@
 
   .browse-btn:hover { background: var(--green-mid); }
 
+  /* MY RESOURCES */
+  .res-section { margin-bottom: 2.5rem; }
+  .res-cert-group { margin-bottom: 1.5rem; }
+  .res-cert-name {
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--green-dark);
+    padding-bottom: 0.4rem; margin-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.7rem; }
+  .res-card {
+    display: flex; gap: 0.75rem; align-items: flex-start;
+    background: #fff; border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 0.8rem 0.9rem; text-decoration: none; color: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s; cursor: pointer;
+  }
+  .res-card:hover { border-color: var(--green-dark); box-shadow: 0 3px 12px rgba(0,0,0,0.07); }
+  .res-card.opened { background: #f7faf7; }
+  .res-badge {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 8px;
+    background: var(--green-dark); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.62rem; font-weight: 600; letter-spacing: 0.04em;
+  }
+  .res-card.opened .res-badge { background: var(--gold); color: var(--green-dark); }
+  .res-body { min-width: 0; }
+  .res-mod { font-size: 0.68rem; color: var(--muted, #6b7280); text-transform: uppercase; letter-spacing: 0.05em; }
+  .res-name { font-size: 0.88rem; font-weight: 500; line-height: 1.3; margin: 0.15rem 0 0.2rem; }
+  .res-seen { font-size: 0.7rem; color: var(--gold); font-weight: 500; }
+  .res-none { color: #6b7280; font-size: 0.9rem; padding: 1rem 0; }
+
   /* CERT CARDS GRID */
   .certs-grid {
     display: grid;
@@ -459,9 +490,21 @@
       <!-- Populated by JS -->
     </div>
 
+    <!-- MY RESOURCES -->
+    <div class="res-section" id="resSection" style="display:none">
+      <div class="section-header">
+        <h2 class="section-title">My Resources</h2>
+      </div>
+      <p style="color:#6b7280;font-size:0.88rem;margin:-0.6rem 0 1.2rem;">
+        Every form, worksheet and reference for the certifications you are enrolled in. Yours to open or download any time.
+      </p>
+      <div id="resGroups"></div>
+    </div>
+
   </div>
 </main>
 
+<script src="course-resources.js"></script>
 <script>
 const SUPABASE_URL = 'https://wncnxgyupryvrqkycvzp.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_kotvXZUSlXTuorvZN5HdcA_eaLF6YvF';
@@ -566,6 +609,8 @@ async function init() {
   document.getElementById('statCerts').textContent = issuedCerts?.length || 0;
 
   renderCerts(enrollments || [], moduleProgress || [], profile);
+
+  renderMyResources(enrollments || [], userId);
 
   document.getElementById('loadingScreen').style.display = 'none';
   document.getElementById('dashContent').style.display = 'block';
@@ -719,6 +764,86 @@ async function signOut() {
 const LAUNCH_DATE = new Date('2026-07-30T00:00:00');
 const IS_BEFORE_LAUNCH = new Date() < LAUNCH_DATE;
 let IS_WHITELISTED = false;
+
+// ── MY RESOURCES ──────────────────────────────────────────────────────────────
+// Every resource for the certifications this user is enrolled in. The ones they
+// have already opened sort to the front of their module and are marked, so the
+// list doubles as a record of what they have used. Files are private: each click
+// mints a signed link that lives for a minute. The storage policy, not this code,
+// is what stops anyone reading a certification they are not enrolled in.
+async function renderMyResources(enrollments, userId) {
+  const section = document.getElementById('resSection');
+  const host = document.getElementById('resGroups');
+  if (!section || !host || typeof COURSE_RESOURCES === 'undefined') return;
+
+  const certs = [...new Set((enrollments || []).map(e => e.cert_number))]
+    .filter(c => COURSE_RESOURCES[c]).sort((a, b) => a - b);
+  if (!certs.length) return;
+
+  let opens = [];
+  try {
+    const { data } = await sb.from('resource_opens').select('*').eq('user_id', userId);
+    opens = data || [];
+  } catch (e) { /* tracking is optional; the list still renders */ }
+  const seen = new Map(opens.map(o => [o.cert_number + '|' + o.file, o]));
+
+  const esc = t => String(t).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let total = 0;
+  host.innerHTML = certs.map(cert => {
+    const mods = COURSE_RESOURCES[cert];
+    const cards = Object.keys(mods).map(Number).sort((a, b) => a - b).flatMap(mn => {
+      const titles = CERT_MODULES[cert] || [];
+      const label = `Module ${mn}` + (titles[mn - 1] ? ' · ' + titles[mn - 1] : '');
+      const items = mods[mn].slice().sort((a, b) => {
+        const A = a.file && seen.has(cert + '|' + a.file) ? 0 : 1;
+        const B = b.file && seen.has(cert + '|' + b.file) ? 0 : 1;
+        return A - B;
+      });
+      return items.map(r => {
+        total++;
+        const rec = r.file ? seen.get(cert + '|' + r.file) : null;
+        const when = rec ? new Date(rec.last_opened_at).toLocaleDateString(undefined,
+                        { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+        const attrs = r.href
+          ? `href="${esc(r.href)}" target="_blank" rel="noopener"`
+          : `href="#" data-cert="${cert}" data-mod="${mn}" data-file="${esc(r.file)}"`;
+        return `<a class="res-card${rec ? ' opened' : ''}" ${attrs}>
+          <div class="res-badge">${esc(r.icon || 'PDF')}</div>
+          <div class="res-body">
+            <div class="res-mod">${esc(label)}</div>
+            <div class="res-name">${esc(r.title)}</div>
+            ${rec ? `<div class="res-seen">Opened ${esc(when)}</div>`
+                  : `<div class="res-mod">${esc(r.kind)}</div>`}
+          </div>
+        </a>`;
+      });
+    }).join('');
+
+    return `<div class="res-cert-group">
+      <div class="res-cert-name">${esc(CERT_ACRONYMS[cert] || ('Certification ' + cert))} · ${esc(CERT_TITLES[cert] || '')}</div>
+      <div class="res-grid">${cards}</div>
+    </div>`;
+  }).join('');
+
+  if (!total) {
+    host.innerHTML = '<div class="res-none">No resources are published for your certifications yet.</div>';
+  }
+
+  host.querySelectorAll('[data-file]').forEach(el => {
+    el.onclick = async ev => {
+      ev.preventDefault();
+      const kind = el.querySelector('.res-mod:last-of-type, .res-seen');
+      const was = kind ? kind.textContent : '';
+      if (kind) kind.textContent = 'Opening...';
+      await openResource(sb, +el.dataset.cert, +el.dataset.mod, el.dataset.file);
+      if (kind) kind.textContent = was;
+    };
+  });
+
+  section.style.display = 'block';
+}
 
 async function checkWhitelist(email) {
   if (!IS_BEFORE_LAUNCH) return true;
