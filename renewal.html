@@ -139,7 +139,7 @@
 
   <div id="pageContent" style="display:none">
     <h1 class="page-title">CEU & Certification Renewal</h1>
-    <p class="page-sub">Each certification is renewed every year. Renewal takes two things: the annual fee, and 8 hours of continuing education for that certification. Hours are earned through professional study, active green infrastructure work, presentations, publications, teaching, or serving on a committee or board. Log an activity below and the hours count straight away. A share of records is audited each year, so keep your certificates, agendas and letters, and attach them here when you have them. <a href="certification-renewal.html" style="color:var(--green-dark);font-weight:500;">Read the full renewal rules</a>.</p>
+    <p class="page-sub">Each certification is renewed every year. Renewal takes two things: the annual fee, and the continuing education hours for that certification, which are 8 a year for each individual certification and 12 for the Master. Hours are earned through professional study, active green infrastructure work, presentations, publications, teaching, or serving on a committee or board. Log an activity below and the hours count straight away. A share of records is audited each year, so keep your certificates, agendas and letters, and attach them here when you have them. <a href="certification-renewal.html" style="color:var(--green-dark);font-weight:500;">Read the full renewal rules</a>.</p>
 
     <!-- ALERTS -->
     <div id="alertsArea"></div>
@@ -177,7 +177,7 @@
             <div class="form-group">
               <label>CEU Hours Earned</label>
               <input type="number" id="ceuHours" min="0.5" max="4" step="0.5" placeholder="e.g. 2.0">
-              <div class="hours-note">Minimum 0.5 hours · Maximum 4 hours for any one activity · 8 hours required per year</div>
+              <div class="hours-note" id="hoursNote">Minimum 0.5 hours · Maximum 4 hours for any one activity</div>
             </div>
           </div>
           <div class="form-row">
@@ -410,6 +410,14 @@ async function selectCert(certNum, renewalId) {
   if (tab) tab.classList.add('active');
 
   document.getElementById('activitiesSubtitle').textContent = `Activities for Cert ${certNum} — ${CERT_TITLES[certNum]}`;
+
+  // The requirement differs by certification, so say which one applies here.
+  const note = document.getElementById('hoursNote');
+  if (note) {
+    note.textContent = `Minimum 0.5 hours · Maximum 4 hours for any one activity · `
+      + `${certRequiredHours(certNum)} hours required per year`;
+  }
+
   await loadActivities(certNum, renewalId);
 }
 
