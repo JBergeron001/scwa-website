@@ -465,7 +465,7 @@ function showResults(score, passed, correct) {
   } else {
     document.getElementById('resultDesc').textContent = alreadyPassed
       ? `You answered ${correct} out of ${total} questions correctly (${score}%). This was a practice retake — your earlier pass on this module still stands.`
-      : `You answered ${correct} out of ${total} questions correctly — ${score}% (need 80% to pass). You'll need to review the module slides and retake the quiz. Your progress for this module has been reset.`;
+      : `You answered ${correct} out of ${total} questions correctly — ${score}% (need 80% to pass). You'll need to review the module slides and retake the quiz. Your place in the module is saved, so you can pick up where you left off.`;
     document.getElementById('resultActions').innerHTML = `
       <a href="viewer.html?cert=${certNumber}&module=${moduleNumber}" class="result-btn btn-gold">Review module slides →</a>
       <a href="dashboard.html" class="result-btn btn-outline">Back to dashboard</a>`;

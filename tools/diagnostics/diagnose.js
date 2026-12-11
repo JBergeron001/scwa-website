@@ -218,10 +218,12 @@ async function codeHealth() {
       if (qs.length < 10) bad.push(`${k} has only ${qs.length} questions`);
       qs.forEach((q, i) => {
         if (!Array.isArray(q.options) || q.options.length < 2) bad.push(`${k} Q${i + 1} has no options`);
-        else if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) bad.push(`${k} Q${i + 1} has an invalid answer key`);
+        // Answer keys live in the database and are graded by submit_quiz. If one
+        // ever reappears in the page, a student could read it from the source.
+        if ('answer' in q) bad.push(`${k} Q${i + 1} has its answer in the page source`);
       });
     }
-    record(A, 'Every module quiz has valid questions and answer keys', bad.length ? 'fail' : 'pass', bad.slice(0, 10).join('; ') || `${total} questions across ${Object.keys(quizBank).length} quizzes`);
+    record(A, 'Every module quiz is complete and answers kept on the server', bad.length ? 'fail' : 'pass', bad.slice(0, 10).join('; ') || `${total} questions across ${Object.keys(quizBank).length} quizzes; no answer keys in the page`);
   });
   await section(A, 'Final exams', async () => {
     const bank = JSON.parse(read('exam.html').match(/const FINAL_EXAM_BANK = (\{.*?\});\n/s)[1]);
@@ -320,20 +322,39 @@ async function walkthrough() {
 
   await section(A, 'Module quizzes', async () => {
     const qs = quizBank['1-1'].questions; const bad = [];
-    for (const [label, wrong, expectPass] of [['fail at 70%', 3, false], ['pass at exactly 80%', 2, true]]) {
+    for (const [label, score, expectPass] of [['below 80%', 70, false], ['exactly 80%', 80, true]]) {
       const db = makeDB({ cert_enrollments: [enr(1)] });
-      const { pg, ctx, errs } = await open('quiz.html?cert=1&module=1', db);
-      for (let i = 0; i < qs.length; i++) { const a = i < wrong ? (qs[i].answer + 1) % qs[i].options.length : qs[i].answer; await pg.click(`#opt-${i}-${a}`); }
+      let sent = null;
+      const { pg, ctx, errs } = await open('quiz.html?cert=1&module=1', db, {
+        rpc: {
+          // Stands in for submit_quiz, which grades on the server and records the
+          // pass. The page must never decide this for itself.
+          submit_quiz: (b, d) => {
+            sent = b;
+            if (expectPass) {
+              d.module_progress = d.module_progress || [];
+              const row = d.module_progress.find(m => m.cert_number === 1 && m.module_number === 1);
+              if (row) { row.quiz_passed = true; row.quiz_score = score; }
+              else d.module_progress.push({ cert_number: 1, module_number: 1, quiz_passed: true, quiz_score: score });
+            }
+            return { score, passed: expectPass, correct: Math.round(score / 10), already_passed: false };
+          }
+        }
+      });
+      for (let i = 0; i < qs.length; i++) await pg.click(`#opt-${i}-0`);
       await pg.click('#submitBtn'); await pg.waitForTimeout(2500);
-      const t = await text(pg); const row = db.module_progress.find(m => m.cert_number === 1 && m.module_number === 1);
+      const t = await text(pg);
+      const row = db.module_progress.find(m => m.cert_number === 1 && m.module_number === 1);
       const passed = !!(row && row.quiz_passed);
+      if (!sent) bad.push(`${label}: the page never asked the server to grade it`);
+      else if (!Array.isArray(sent.p_answers) || sent.p_answers.length !== qs.length) bad.push(`${label}: the page sent ${sent && sent.p_answers ? sent.p_answers.length : 'no'} answers instead of ${qs.length}`);
       if (passed !== expectPass) bad.push(`${label}: recorded as ${passed ? 'passed' : 'not passed'}`);
       if (expectPass && !/Passed/i.test(t)) bad.push(`${label}: student did not see a pass result`);
       if (!expectPass && !/80%/.test(t)) bad.push(`${label}: student was not told 80% is needed`);
       if (errs.length) bad.push('script error: ' + errs[0]);
       await ctx.close();
     }
-    record(A, 'Quizzes fail below 80%, pass at 80% and unlock the next module', bad.length ? 'fail' : 'pass', bad.join('; ') || '70% fails with feedback; 80% passes and is saved');
+    record(A, 'Quizzes are graded on the server, fail below 80% and pass at 80%', bad.length ? 'fail' : 'pass', bad.join('; ') || 'answers are sent to the server; 70% fails with feedback; 80% passes and is saved');
   });
 
   await section(A, 'Final exam rules', async () => {

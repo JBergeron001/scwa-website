@@ -128,13 +128,25 @@
     .slide-area { padding: 1rem; }
   }
   /* Zoomed-in browsers, display scaling and small windows */
-  .read-aloud-btn, .fullscreen-btn, .back-btn { white-space: nowrap; }
+  .read-aloud-btn, .fullscreen-btn, .resources-btn, .back-btn { white-space: nowrap; }
   .slide-footer { gap: 0.75rem; }
   @media (max-width: 720px) {
     .top-bar { padding: 0 0.75rem; }
     .slide-num { display: none; }
-    .read-aloud-btn, .fullscreen-btn { padding: 0.35rem 0.6rem; }
+    .read-aloud-btn, .fullscreen-btn, .resources-btn { padding: 0.35rem 0.6rem; }
     .slide-counter { display: none; }
+  }
+  /* Small phones. Three buttons plus the back link do not fit at 360px on the
+     default spacing, which pushed the page into sideways scrolling. */
+  @media (max-width: 560px) {
+    .top-bar { padding: 0 0.5rem; gap: 0.35rem; }
+    .top-bar-right { gap: 0.3rem; min-width: 0; }
+    /* Icons only. Three labelled buttons plus the back link cannot fit a phone,
+       which pushed the page into sideways scrolling. */
+    .btn-label { display: none; }
+    .read-aloud-btn, .fullscreen-btn, .resources-btn { padding: 0.3rem 0.5rem; font-size: 0.9rem; gap: 0.2rem; }
+    .back-btn { font-size: 0.78rem; }
+    .viewer-title { display: none; }
   }
   @media (max-height: 520px) {
     .top-bar { min-height: 44px; }
@@ -246,9 +258,9 @@
     <div class="viewer-title" id="viewerTitle">Loading...</div>
   </div>
   <div class="top-bar-right">
-    <button class="read-aloud-btn" id="readAloudBtn" onclick="toggleReadAloud()">🔊 Read aloud</button>
-    <button class="resources-btn" id="resourcesBtn" onclick="toggleResources()" hidden>📎 Resources <span class="res-count" id="resCount">0</span></button>
-    <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Full screen</button>
+    <button class="read-aloud-btn" id="readAloudBtn" onclick="toggleReadAloud()" title="Read aloud"><span class="btn-icon">🔊</span><span class="btn-label">Read aloud</span></button>
+    <button class="resources-btn" id="resourcesBtn" onclick="toggleResources()" hidden title="Resources"><span class="btn-icon">📎</span><span class="btn-label">Resources</span><span class="res-count" id="resCount">0</span></button>
+    <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="Full screen"><span class="btn-icon">⛶</span><span class="btn-label">Full screen</span></button>
     <div class="slide-counter" id="slideCounter">— / —</div>
   </div>
 </div>
@@ -878,6 +890,16 @@ if (window.ResizeObserver) {
 // FULLSCREEN
 let isFullscreen = false;
 
+  // Buttons carry a separate icon and label so the label can be dropped on a
+  // narrow screen. Rewriting textContent would throw that structure away.
+  function setBtn(btn, icon, label) {
+    if (!btn) return;
+    btn.title = label;
+    const i = btn.querySelector('.btn-icon'), l = btn.querySelector('.btn-label');
+    if (i && l) { i.textContent = icon; l.textContent = label; }
+    else btn.textContent = icon + ' ' + label;
+  }
+
 function toggleFullscreen() {
   const slideArea = document.querySelector('.slide-area');
   const btn = document.getElementById('fullscreenBtn');
@@ -892,7 +914,7 @@ function toggleFullscreen() {
       applyCustomFullscreen(slideArea, btn);
     }
     isFullscreen = true;
-    btn.textContent = '✕ Exit full screen';
+    setBtn(btn, '✕', 'Exit full screen');
     btn.style.background = 'rgba(255,255,255,0.25)';
   } else {
     if (document.exitFullscreen) {
@@ -902,7 +924,7 @@ function toggleFullscreen() {
     }
     removeCustomFullscreen(slideArea, btn);
     isFullscreen = false;
-    btn.textContent = '⛶ Full screen';
+    setBtn(btn, '⛶', 'Full screen');
     btn.style.background = '';
   }
 }
@@ -927,7 +949,7 @@ document.addEventListener('fullscreenchange', () => {
     const btn = document.getElementById('fullscreenBtn');
     removeCustomFullscreen(slideArea, btn);
     isFullscreen = false;
-    if (btn) { btn.textContent = '⛶ Full screen'; btn.style.background = ''; }
+    if (btn) { setBtn(btn, '⛶', 'Full screen'); btn.style.background = ''; }
   }
 });
 
@@ -985,7 +1007,7 @@ function updateReadAloudBtn(active) {
   // Only offer read-aloud where narration text exists for this slide.
   btn.style.display = (courseData.length && slideHasText()) ? '' : 'none';
   btn.classList.toggle('active', active);
-  btn.textContent = active ? '⏹ Stop reading' : '🔊 Read aloud';
+  setBtn(btn, active ? '⏹' : '🔊', active ? 'Stop reading' : 'Read aloud');
 }
 
 init();
