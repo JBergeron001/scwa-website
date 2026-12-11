@@ -960,17 +960,26 @@ async function openEvidence(path) {
   window.open(data.signedUrl, '_blank', 'noopener');
 }
 
-// Put a share of renewals with countable hours under audit. The database picks
-// them at random and holds their hours until the audit is closed.
+// Audit a random share of PEOPLE after the fact. Renewals already completed
+// are in the pool too, so someone who paid and logged their hours in one
+// sitting can still be drawn. Every eligible renewal a drawn user holds goes
+// under audit together, and their hours stop counting until it is closed.
 async function runAuditSelection() {
-  const pct = parseFloat(prompt('What share of eligible renewals should be audited, in percent?', '7.5'));
+  const pct = parseFloat(prompt(
+    'What share of eligible users should be audited, in percent?\n\n'
+    + 'Anyone already audited this year is left out.', '7.5'));
   if (!pct || pct <= 0 || pct > 100) return;
+  const back = parseInt(prompt(
+    'How far back should completed renewals be auditable, in days?', '400'), 10);
+  if (!back || back < 1) return;
   try {
-    const { data, error } = await sb.rpc('admin_select_ceu_audits', { p_percent: pct });
+    const { data, error } = await sb.rpc('admin_select_ceu_audits',
+      { p_percent: pct, p_lookback_days: back });
     if (error) throw error;
-    alert(data.opened > 0
-      ? `${data.opened} of ${data.eligible} eligible renewal(s) placed under audit.`
-      : (data.message || 'Nothing eligible for audit right now.'));
+    alert(data.audits_opened > 0
+      ? `${data.users_selected} of ${data.eligible_users} eligible user(s) drawn, `
+        + `${data.audits_opened} audit(s) opened.`
+      : (data.message || 'Nobody eligible for audit right now.'));
     loadData();
   } catch (e) { alert('Error: ' + e.message); }
 }
@@ -979,14 +988,23 @@ async function resolveAudit(auditId, passed) {
   const verb = passed ? 'pass' : 'fail';
   const notes = prompt(`Notes for this audit (optional). Closing it as ${verb}.`, '');
   if (notes === null) return;
-  if (!passed && !confirm('Failing an audit removes those hours from the renewal. Continue?')) return;
+  if (!passed && !confirm(
+    'Failing an audit removes those hours. If the renewal was already completed '
+    + 'it is reopened, and the next cycle it started is removed while untouched. '
+    + 'Continue?')) return;
   try {
     const { data, error } = await sb.rpc('admin_resolve_ceu_audit',
       { p_audit: auditId, p_passed: passed, p_notes: notes || null });
     if (error) throw error;
-    alert(`Audit closed as ${data.result}. Hours now counting: ${data.hours_counting}. `
-        + `Requirement met: ${data.requirement_met ? 'yes' : 'no'}.`
-        + (data.renewal_closed ? ' The renewal is now complete.' : ''));
+    let msg = `Audit closed as ${data.result}. Hours now counting: ${data.hours_counting}. `
+            + `Requirement met: ${data.requirement_met ? 'yes' : 'no'}.`;
+    if (data.renewal_reopened) {
+      msg += `\n\nThat renewal was already complete and has been reopened. `
+           + `Due ${data.due_date}, grace until ${data.grace_until}.`;
+      if (data.next_cycle_removed) msg += ' The next cycle it started was removed.';
+    }
+    if (data.renewal_closed) msg += ' The renewal is now complete.';
+    alert(msg);
     loadData();
   } catch (e) { alert('Error: ' + e.message); }
 }
