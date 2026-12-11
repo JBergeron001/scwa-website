@@ -139,7 +139,7 @@
 
   <div id="pageContent" style="display:none">
     <h1 class="page-title">CEU & Certification Renewal</h1>
-    <p class="page-sub">Each certification must be renewed annually. You need 8 Continuing Education Units (CEUs) per certification per year — earned through professional study, active Green Infrastructure work, presentations, publications, teaching, or committee participation. Log your activities below and submit for approval.</p>
+    <p class="page-sub">Each certification is renewed every year. Renewal takes two things: the annual fee, and 8 hours of continuing education for that certification. Hours are earned through professional study, active green infrastructure work, presentations, publications, teaching, or serving on a committee or board. Log an activity below and the hours count straight away. A share of records is audited each year, so keep your certificates, agendas and letters, and attach them here when you have them.</p>
 
     <!-- ALERTS -->
     <div id="alertsArea"></div>
@@ -156,7 +156,7 @@
         <div class="ceu-section-header">
           <div>
             <div class="ceu-section-title">Log a CEU Activity</div>
-            <div class="ceu-section-sub">Add activities you have completed toward your 8 CEU requirement</div>
+            <div class="ceu-section-sub">Hours count as soon as you log them. Keep your documentation in case of an audit.</div>
           </div>
         </div>
         <div class="ceu-section-body">
@@ -176,8 +176,8 @@
             </div>
             <div class="form-group">
               <label>CEU Hours Earned</label>
-              <input type="number" id="ceuHours" min="0.5" max="8" step="0.5" placeholder="e.g. 2.0">
-              <div class="hours-note">Minimum 0.5 hours · Maximum 8 hours per activity · 8 total required</div>
+              <input type="number" id="ceuHours" min="0.5" max="4" step="0.5" placeholder="e.g. 2.0">
+              <div class="hours-note">Minimum 0.5 hours · Maximum 4 hours for any one activity · 8 hours required per year</div>
             </div>
           </div>
           <div class="form-row">
@@ -208,8 +208,15 @@
               <textarea id="activityDocs" placeholder="Note any supporting documentation you have — certificates of completion, conference programs, publication links, etc. You may be asked to provide these if selected for audit." style="min-height:60px"></textarea>
             </div>
           </div>
+          <div class="form-row">
+            <div class="form-group full">
+              <label>Supporting Document (optional)</label>
+              <input type="file" id="activityFile" accept="application/pdf,image/png,image/jpeg,image/heic">
+              <div class="hours-note">A certificate, agenda, letter or photo. PDF, PNG, JPEG or HEIC, up to 10 MB. Attaching it now saves you finding it later if you are audited.</div>
+            </div>
+          </div>
           <button class="submit-btn" id="submitCeuBtn" onclick="submitCEU()">Submit CEU Activity</button>
-          <div class="success-msg" id="ceuSuccess">✓ Activity submitted successfully. It will be reviewed by Mid-America Watershed.Org staff.</div>
+          <div class="success-msg" id="ceuSuccess">✓ Logged. These hours count toward your renewal straight away. Keep your documentation: a share of records is audited each year.</div>
         </div>
       </div>
 
@@ -339,13 +346,17 @@ function renderRenewalCards() {
       actionBtn = `<button class="renewal-action-btn btn-add-ceu" onclick="selectCert(${r.cert_number}, '${r.id}')">Log CEUs</button>`;
     }
 
-    const ceuPct = Math.min(100, ((r.ceu_hours_submitted || 0) / 8) * 100);
+    const reqHours = certRequiredHours(r.cert_number);
+    const logged  = parseFloat(r.ceu_hours_submitted || 0);
+    const ceuPct  = Math.min(100, (logged / reqHours) * 100);
+    const feeText = r.total_fee != null
+      ? `$${parseFloat(r.total_fee).toFixed(2).replace(/\.00$/,'')}/year` : '';
 
     return `<div class="renewal-card ${isCert4 ? 'cert4' : ''}">
       <div class="renewal-card-header">
         <div>
           <div class="renewal-cert-name">Cert ${r.cert_number} — ${CERT_TITLES[r.cert_number]}</div>
-          <div class="renewal-cert-sub">Renewal #${r.renewal_number} · ${isCert4 ? '$120/year' : '$75/year'}</div>
+          <div class="renewal-cert-sub">Renewal #${r.renewal_number}${feeText ? ' · ' + feeText : ''}${parseFloat(r.late_fee || 0) > 0 ? ' (includes late fee)' : ''}</div>
         </div>
         <span class="status-badge ${statusClass}">${statusBadge}</span>
       </div>
@@ -356,12 +367,12 @@ function renderRenewalCards() {
         </div>
         <div class="renewal-stat">
           <div class="rs-label">CEUs Logged</div>
-          <div class="rs-val">${r.ceu_hours_submitted || 0} / 8 hours</div>
+          <div class="rs-val">${logged} / ${reqHours} hours</div>
           <div class="ceu-progress"><div class="ceu-fill" style="width:${ceuPct}%"></div></div>
         </div>
         <div class="renewal-stat">
           <div class="rs-label">CEU Status</div>
-          <div class="rs-val">${r.ceu_approved ? '✓ Approved' : r.ceu_submitted ? 'Under review' : 'Not submitted'}</div>
+          <div class="rs-val">${r.ceu_approved ? '✓ Requirement met' : logged > 0 ? `${(reqHours - logged).toFixed(1).replace(/\.0$/,'')} hours to go` : 'Nothing logged yet'}</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
           ${actionBtn}
@@ -415,23 +426,66 @@ async function loadActivities(certNum, renewalId) {
     return;
   }
 
-  const totalHours = activities.reduce((sum, a) => sum + parseFloat(a.ceu_hours), 0);
+  // Only approved and audit-passed hours count toward renewal, which is the
+  // same rule recompute_renewal_ceu uses in the database.
+  const COUNTS = ['approved', 'audit_passed'];
+  const countedHours = activities
+    .filter(a => COUNTS.includes(a.status))
+    .reduce((sum, a) => sum + parseFloat(a.ceu_hours), 0);
+  const required = certRequiredHours(certNum);
+
+  const STATUS_LABEL = {
+    approved: 'Counted', audit_passed: 'Audit passed',
+    flagged_for_audit: 'Under audit', audit_failed: 'Audit failed',
+    submitted: 'Submitted'
+  };
+  const STATUS_CLASS = {
+    approved: 'as-approved', audit_passed: 'as-approved',
+    flagged_for_audit: 'as-flagged', audit_failed: 'as-flagged',
+    submitted: 'as-submitted'
+  };
+
   list.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;margin-bottom:0.5rem;border-bottom:1px solid var(--border);">
-      <span style="font-size:0.85rem;color:var(--text-muted);">${activities.length} activities logged</span>
-      <span style="font-weight:600;color:var(--green-dark);">${totalHours} / 8 hours total</span>
+      <span style="font-size:0.85rem;color:var(--text-muted);">${activities.length} ${activities.length === 1 ? 'activity' : 'activities'} logged</span>
+      <span style="font-weight:600;color:var(--green-dark);">${countedHours} / ${required} hours counted</span>
     </div>
     ${activities.map(a => `
       <div class="activity-item">
         <div class="activity-left">
-          <div class="activity-title">${a.activity_title}
-            <span class="activity-status ${a.status === 'approved' ? 'as-approved' : a.status === 'flagged_for_audit' ? 'as-flagged' : 'as-submitted'}">${a.status === 'approved' ? 'Approved' : a.status === 'flagged_for_audit' ? 'Under Audit' : 'Submitted'}</span>
+          <div class="activity-title">${esc(a.activity_title)}
+            <span class="activity-status ${STATUS_CLASS[a.status] || 'as-submitted'}">${STATUS_LABEL[a.status] || a.status}</span>
           </div>
-          <div class="activity-meta">${ACTIVITY_LABELS[a.activity_type]} · ${new Date(a.activity_date).toLocaleDateString()} ${a.organization ? '· ' + a.organization : ''}</div>
-          <div class="activity-meta" style="margin-top:0.2rem;">${a.activity_description}</div>
+          <div class="activity-meta">${ACTIVITY_LABELS[a.activity_type] || a.activity_type} · ${new Date(a.activity_date + 'T00:00:00').toLocaleDateString()} ${a.organization ? '· ' + esc(a.organization) : ''}</div>
+          <div class="activity-meta" style="margin-top:0.2rem;">${esc(a.activity_description)}</div>
+          ${a.evidence_path ? `<div class="activity-meta" style="margin-top:0.3rem;"><a href="#" onclick="openEvidence(event,'${a.evidence_path}')" style="color:var(--green-dark);font-weight:500;">View attached document</a></div>` : ''}
         </div>
         <div class="activity-hours">${a.ceu_hours}h</div>
       </div>`).join('')}`;
+}
+
+function esc(t) {
+  return String(t == null ? '' : t)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Hours required per year, read from the database with a sensible fallback.
+let REQUIRED_HOURS = {};
+function certRequiredHours(certNum) {
+  return REQUIRED_HOURS[certNum] || 8;
+}
+async function loadRenewalTerms() {
+  const { data } = await sb.from('renewal_terms').select('cert_number, ceu_hours');
+  (data || []).forEach(t => { REQUIRED_HOURS[t.cert_number] = parseFloat(t.ceu_hours); });
+}
+
+// The bucket is private, so a short-lived signed link is created on demand.
+async function openEvidence(ev, path) {
+  ev.preventDefault();
+  const { data, error } = await sb.storage.from('ceu-evidence').createSignedUrl(path, 60);
+  if (error || !data) { alert('That document could not be opened right now.'); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
 }
 
 async function submitCEU() {
@@ -442,19 +496,39 @@ async function submitCEU() {
   const desc = document.getElementById('activityDesc').value.trim();
   const org = document.getElementById('activityOrg').value.trim();
   const docs = document.getElementById('activityDocs').value.trim();
+  const fileEl = document.getElementById('activityFile');
+  const file = fileEl && fileEl.files && fileEl.files[0];
 
   if (!type || !hours || !title || !date || !desc) {
     alert('Please fill in all required fields.');
     return;
   }
   if (!selectedRenewalId) { alert('Please select a certification first.'); return; }
+  if (file && file.size > 10 * 1024 * 1024) {
+    alert('That file is larger than 10 MB. Please attach a smaller one.');
+    return;
+  }
 
   const btn = document.getElementById('submitCeuBtn');
   btn.disabled = true;
   btn.textContent = 'Submitting...';
 
   try {
-    await sb.from('ceu_activities').insert({
+    // The bucket only accepts writes under the signed-in user's own folder.
+    let evidencePath = null;
+    if (file) {
+      btn.textContent = 'Uploading document...';
+      const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-80);
+      evidencePath = `${userId}/${Date.now()}_${safeName}`;
+      const { error: upErr } = await sb.storage
+        .from('ceu-evidence')
+        .upload(evidencePath, file, { contentType: file.type || undefined });
+      if (upErr) throw upErr;
+      btn.textContent = 'Submitting...';
+    }
+
+    // status is set by the database, not here.
+    const { error: insErr } = await sb.from('ceu_activities').insert({
       user_id: userId,
       cert_number: selectedCertNumber,
       renewal_id: selectedRenewalId,
@@ -465,18 +539,12 @@ async function submitCEU() {
       ceu_hours: hours,
       organization: org || null,
       documentation_notes: docs || null,
-      status: 'submitted'
+      evidence_path: evidencePath
     });
+    if (insErr) throw insErr;
 
-    // Update total hours on renewal record
-    const { data: allActs } = await sb.from('ceu_activities')
-      .select('ceu_hours').eq('renewal_id', selectedRenewalId);
-    const totalHours = allActs?.reduce((sum, a) => sum + parseFloat(a.ceu_hours), 0) || 0;
-
-    await sb.from('cert_renewals').update({
-      ceu_submitted: true,
-      ceu_hours_submitted: totalHours
-    }).eq('id', selectedRenewalId);
+    // The running total on the renewal is recalculated by the database when the
+    // activity lands, so there is nothing to write here.
 
     // Clear form
     document.getElementById('activityType').value = '';
@@ -486,6 +554,7 @@ async function submitCEU() {
     document.getElementById('activityDesc').value = '';
     document.getElementById('activityOrg').value = '';
     document.getElementById('activityDocs').value = '';
+    if (fileEl) fileEl.value = '';
 
     document.getElementById('ceuSuccess').classList.add('show');
     setTimeout(() => document.getElementById('ceuSuccess').classList.remove('show'), 4000);
@@ -508,7 +577,7 @@ function payRenewal(certNum, amount) {
   window.location.href = `mailto:admin@midamericawatershed.org?subject=${subject}&body=${body}`;
 }
 
-init();
+loadRenewalTerms().finally(init);
 </script>
 
 </body>
