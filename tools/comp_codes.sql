@@ -118,3 +118,13 @@ revoke all on function public.redeem_comp_code(text) from public, anon;
 grant execute on function public.admin_create_comp_code(int, text) to authenticated;
 grant execute on function public.admin_revoke_comp_code(uuid) to authenticated;
 grant execute on function public.redeem_comp_code(text) to authenticated;
+
+-- Hardening applied with the comp codes (security review):
+-- profile rows can only be inserted or updated by the signed-in owner of that
+-- row. Signed-out visitors can no longer write to profiles at all. The
+-- protect_profile_fields trigger still stops anyone but an admin changing
+-- is_admin or user_number.
+drop policy if exists "Users insert own profile" on public.profiles;
+create policy "Users insert own profile" on public.profiles for insert to authenticated with check (auth.uid() = id);
+drop policy if exists "Users update own profile" on public.profiles;
+create policy "Users update own profile" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
