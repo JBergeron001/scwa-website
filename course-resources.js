@@ -112,8 +112,46 @@ const COURSE_RESOURCES = {
       { title: 'Certification Evidence File Index', file: 'C2_M8_Certification_Evidence_File.pdf', kind: 'Field form',
         desc: 'Opened at mobilization and filled as the work happens. What to file before, during and at completion, because buried-layer evidence cannot be recreated.' }
     ]
+  },
+  3: {
+    1: [
+      { title: 'Module 1 Action Card', file: 'C3_M1_Action_Card.pdf', kind: 'Action card',
+        desc: 'Lifecycle stage, maintainable design, the twelve failure modes and permit-grade documentation, in working order.' },
+      { title: 'Failure Mode and Lifecycle Reference', file: 'C3_M1_Failure_Mode_and_Lifecycle_Reference.pdf', kind: 'Reference',
+        desc: 'The twelve failure modes with causes, the cascade of deferred maintenance, cost ranges and what a regulatory inspector checks.' }
+    ],
+    2: [
+      { title: 'Module 2 Action Card', file: 'C3_M2_Action_Card.pdf', kind: 'Action card',
+        desc: 'Seasonal tasks, sediment removal and disposal, vegetation measurement and triggers, and crew safety.' },
+      { title: 'Seasonal Maintenance and Vegetation Monitoring Record', file: 'C3_M2_Seasonal_and_Vegetation_Monitoring_Record.pdf', kind: 'Field form',
+        desc: 'One record per visit: seasonal tasks, sediment, transect, foliar score and NDVI, and the SITES triggers they set off.' }
+    ],
+    3: [
+      { title: 'Module 3 Action Card', file: 'C3_M3_Action_Card.pdf', kind: 'Action card',
+        desc: 'Arrive equipped, find the root cause, match the repair level, and prove the repair worked.' },
+      { title: 'Diagnostic and Repair Decision Record', file: 'C3_M3_Diagnostic_and_Repair_Decision_Record.pdf', kind: 'Field form',
+        desc: 'Carries a problem from field measurement through the Level 1, 2 or 3 repair decision to 30, 60 and 90 day checks.' }
+    ],
+    4: [
+      { title: 'Module 4 Action Card', file: 'C3_M4_Action_Card.pdf', kind: 'Action card',
+        desc: 'Modular checklists, performance targets, SOPs and O&M manuals, lifecycle funding and emergency planning.' },
+      { title: 'Lifecycle Cost and Reserve Fund Worksheet', file: 'C3_M4_Lifecycle_Cost_and_Reserve_Fund_Worksheet.pdf', kind: 'Worksheet',
+        desc: 'Forecasts 25 years of cost by phase and tests whether the reserve will cover major maintenance and renewal.' }
+    ],
+    5: [
+      { title: 'Module 5 Action Card', file: 'C3_M5_Action_Card.pdf', kind: 'Action card',
+        desc: 'Meet the MS4 permit, put maintenance in writing, fund maintenance not just installation, and respond when an HOA practice fails.' },
+      { title: 'Maintenance Agreement and Funding Pathfinder', file: 'C3_M5_Maintenance_Agreement_and_Funding_Pathfinder.pdf', kind: 'Worksheet',
+        desc: 'Checks a maintenance agreement against the required elements and records which funding routes apply.' }
+    ],
+    6: [
+      { title: 'Module 6 Action Card', file: 'C3_M6_Action_Card.pdf', kind: 'Action card',
+        desc: 'Adopt technology where it pays, design for variable storms and drought, and run the adaptive management cycle.' },
+      { title: 'Climate Resilience and Technology Screening', file: 'C3_M6_Climate_Resilience_and_Technology_Screening.pdf', kind: 'Worksheet',
+        desc: 'Screens a practice against the resilience specifications and tests whether a monitoring technology fits the program.' }
+    ]
   }
-  // certs 3 and 4: add the same way when their resources are ready
+  // cert 4: add the same way when its resources are ready
 };
 
 // Returns a signed URL valid for 60 seconds, or null if the user may not have it.
