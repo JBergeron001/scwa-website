@@ -360,6 +360,10 @@
     </div>
 
     <form id="registerForm" novalidate>
+      <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+        <label for="website">Leave this field empty</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
 
       <p class="section-label">Personal information</p>
       <div class="form-grid">
@@ -484,6 +488,12 @@
     const password = document.getElementById('password').value;
     const confirm = document.getElementById('confirmPassword').value;
 
+    const linkLike = /(https?:|www\.|\.(com|net|org|ru|ly|io|xyz|info|biz)\b|t\.me|t\.ly|bit\.ly|[<>])/i;
+    if (linkLike.test(firstName) || linkLike.test(lastName)) {
+      showError('firstName', 'firstNameErr', true); valid = false;
+      globalError.textContent = 'Please enter your real first and last name (no links).';
+      globalError.classList.add('show');
+    }
     showError('firstName', 'firstNameErr', !firstName); if (!firstName) valid = false;
     showError('lastName', 'lastNameErr', !lastName); if (!lastName) valid = false;
     showError('email', 'emailErr', !email || !/\S+@\S+\.\S+/.test(email)); if (!email || !/\S+@\S+\.\S+/.test(email)) valid = false;
@@ -498,9 +508,22 @@
     return { valid, firstName, lastName, email, phone, street, city, state, zip, password };
   }
 
+  // Bot protection: a hidden field people never fill in, and a minimum time to complete the form.
+  const formOpenedAt = Date.now();
+  function looksLikeBot() {
+    const trap = document.getElementById('website');
+    return (trap && trap.value.trim() !== '') || (Date.now() - formOpenedAt < 4000);
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     globalError.classList.remove('show');
+    if (looksLikeBot()) {
+      // Pretend it worked so bots don't learn to adapt; no account is created.
+      document.getElementById('formState').style.display = 'none';
+      document.getElementById('successState').classList.add('show');
+      return;
+    }
 
     const { valid, firstName, lastName, email, phone, street, city, state, zip, password } = validateForm();
     if (!valid) return;
