@@ -156,6 +156,13 @@
     .nav-btn { padding: 0.45rem 1.1rem; }
     .quiz-prompt { padding: 0.5rem 0.9rem; margin: 0 0.75rem 0.5rem; font-size: 0.8rem; }
   }
+  /* ── RESOURCE UNLOCKED POPUP ── */
+  .res-toast { position: fixed; top: 66px; right: 1.25rem; z-index: 1000; max-width: min(320px, 90vw); background: var(--green-dark); color: #fff; border: 2px solid var(--gold); border-radius: 10px; padding: 0.85rem 1.1rem; box-shadow: 0 8px 24px rgba(0,0,0,0.3); font-family: 'DM Sans', sans-serif; text-align: center; opacity: 0; transform: translateY(-8px); transition: opacity 0.3s, transform 0.3s; pointer-events: auto; cursor: pointer; }
+  .res-toast.show { opacity: 1; transform: translateY(0); }
+  .res-toast::before { content: ''; position: absolute; top: -9px; left: var(--arrow-x, 85%); margin-left: -7px; width: 14px; height: 14px; background: var(--green-dark); border-left: 2px solid var(--gold); border-top: 2px solid var(--gold); transform: rotate(45deg); }
+  .res-toast-title { display: block; color: var(--gold); font-weight: 700; font-size: 1rem; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+  .res-toast-text { display: block; font-size: 0.88rem; }
+  @media (max-width: 720px) { .res-toast { right: 0.5rem; left: 0.5rem; max-width: none; margin: 0 auto; } }
 </style>
 </head>
 <body>
@@ -536,6 +543,49 @@ function refreshResourcesButton() {
   if (!items.length) { btn.hidden = true; closeResources(); return; }
   btn.hidden = false;
   document.getElementById('resCount').textContent = items.length;
+  announceNewResources(items);
+}
+
+// ── RESOURCE UNLOCKED POPUP ──────────────────────────────────────────────────
+// Shows a short popup the first time a student reaches a module whose resources
+// they have not been told about. Remembered per user, per certification, per
+// file, so it appears once for each new resource and never repeats.
+const announcedFallback = new Set();
+function announceNewResources(items) {
+  if (!userId || !items.length) return;
+  const key = `mawa_res_announced_${userId}_${certNumber}`;
+  let seen;
+  try { seen = new Set(JSON.parse(localStorage.getItem(key) || '[]')); }
+  catch (e) { seen = announcedFallback; }
+  const fresh = items.filter(r => !seen.has(r.file || r.href));
+  if (!fresh.length) return;
+  fresh.forEach(r => seen.add(r.file || r.href));
+  try { localStorage.setItem(key, JSON.stringify([...seen])); } catch (e) { fresh.forEach(r => announcedFallback.add(r.file || r.href)); }
+  showResourceToast();
+}
+
+function showResourceToast() {
+  const old = document.getElementById('resToast');
+  if (old) old.remove();
+  const t = document.createElement('div');
+  t.id = 'resToast';
+  t.className = 'res-toast';
+  t.setAttribute('role', 'status');
+  t.setAttribute('aria-live', 'polite');
+  t.innerHTML = '<span class="res-toast-title">RESOURCE UNLOCKED</span><span class="res-toast-text">Check your resources button above</span>';
+  (document.fullscreenElement || document.body).appendChild(t);
+  // Point the arrow at the Resources button, wherever it sits on this screen
+  const btn = document.getElementById('resourcesBtn');
+  if (btn && !document.fullscreenElement) {
+    const b = btn.getBoundingClientRect(), r = t.getBoundingClientRect();
+    t.style.top = (b.bottom + 12) + 'px';
+    const x = Math.min(Math.max(b.left + b.width / 2 - r.left, 18), r.width - 18);
+    t.style.setProperty('--arrow-x', x + 'px');
+  }
+  requestAnimationFrame(() => t.classList.add('show'));
+  const hide = () => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); };
+  const timer = setTimeout(hide, 5000);
+  t.addEventListener('click', () => { clearTimeout(timer); hide(); });
 }
 
 function renderResources() {
