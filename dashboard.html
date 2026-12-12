@@ -452,6 +452,13 @@
     .welcome-banner { flex-direction: column; gap: 1.5rem; align-items: flex-start; }
     .welcome-stats { gap: 1.5rem; }
   }
+  /* ── COMP CODE ── */
+  .comp-code-box { background: #fff; border: 1.5px dashed var(--gold, #c9a84c); border-radius: 12px; padding: 1rem 1.25rem; margin: 0 0 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+  .comp-code-box label { font-weight: 600; color: #085041; font-size: 0.95rem; }
+  .comp-code-box input { flex: 1 1 200px; max-width: 260px; padding: 0.55rem 0.8rem; border: 1.5px solid #d6dbd6; border-radius: 8px; font-family: monospace; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .comp-code-box button { background: #085041; color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+  .comp-code-box button:disabled { opacity: 0.6; cursor: default; }
+  .comp-code-msg { flex-basis: 100%; font-size: 0.88rem; line-height: 1.5; display: none; }
 </style>
 </head>
 <body>
@@ -521,6 +528,14 @@
 
     <div class="certs-grid" id="certsGrid">
       <!-- Populated by JS -->
+    </div>
+
+    <!-- COMP CODE -->
+    <div class="comp-code-box">
+      <label for="compCodeInput">🎁 Have a comp code?</label>
+      <input type="text" id="compCodeInput" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" onkeydown="if(event.key==='Enter')redeemCompCode()">
+      <button id="compCodeBtn" onclick="redeemCompCode()">Redeem</button>
+      <div class="comp-code-msg" id="compCodeMsg"></div>
     </div>
 
     <!-- MY RESOURCES -->
@@ -787,6 +802,36 @@ function buildCertCard(certNum, enrollment, modules, modProgress, allPassed123) 
     </div>`;
 
   return card;
+}
+
+// ── COMP CODE ─────────────────────────────────────────────────────
+async function redeemCompCode() {
+  const input = document.getElementById('compCodeInput');
+  const btn = document.getElementById('compCodeBtn');
+  const msg = document.getElementById('compCodeMsg');
+  const code = input.value.trim();
+  const show = (text, ok) => { msg.textContent = text; msg.style.color = ok ? '#085041' : '#c0392b'; msg.style.display = 'block'; };
+  if (!code) { show('Please enter your code.', false); return; }
+  btn.disabled = true;
+  const { data, error } = await sb.rpc('redeem_comp_code', { p_code: code });
+  btn.disabled = false;
+  if (error) { show(error.message || 'Something went wrong. Please try again.', false); return; }
+  const acr = { 1: 'CGIPD', 2: 'CGIIC', 3: 'CGIMM' }[data?.cert_number] || 'Your certification';
+  switch (data?.status) {
+    case 'active':
+      show(`✓ ${acr} is unlocked in your account. Loading your dashboard...`, true);
+      input.value = '';
+      setTimeout(() => location.reload(), 1500);
+      break;
+    case 'already_enrolled':
+      show(`You already have ${acr}, so this code was not used.`, false); break;
+    case 'already_yours':
+      show(`You have already used this code. ${acr} is in your account.`, true); break;
+    case 'used':
+      show('That code has already been used and cannot be used again.', false); break;
+    default:
+      show("That code isn't valid. Please check it and try again.", false);
+  }
 }
 
 async function signOut() {

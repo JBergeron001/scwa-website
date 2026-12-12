@@ -316,6 +316,43 @@
         </div>
       </div>
 
+      <!-- COMP CODES -->
+      <div style="margin-top:2.5rem;" id="compCodeSection">
+        <div class="toolbar" style="flex-wrap:wrap;gap:0.75rem;">
+          <div class="toolbar-left">
+            <h2 class="section-title">Comp Codes</h2>
+          </div>
+        </div>
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1rem;">
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;line-height:1.6;">Make a one-time code for CGIPD, CGIIC or CGIMM and give it to anyone. They sign up or sign in, enter the code on their dashboard, and the certification unlocks in their account. Each code works once, for one account only. CMGI can't be comped.</div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <select id="codeCert" class="filter-select" style="flex:0 1 auto;">
+              <option value="1">CGIPD — Planning and Design</option>
+              <option value="2">CGIIC — Installation and Construction</option>
+              <option value="3">CGIMM — Maintenance and Management</option>
+            </select>
+            <input type="text" id="codeNote" placeholder="Who it's for / note (optional)" style="flex:1 1 240px;padding:0.5rem 0.8rem;border:1.5px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.88rem;">
+            <button class="export-btn" id="codeBtn" onclick="createCompCode()" style="background:var(--green-dark);">🔑 Generate code</button>
+          </div>
+          <div id="codeResult" style="display:none;margin-top:0.8rem;font-size:0.9rem;line-height:1.6;"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Credential</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="codeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- PRE-LAUNCH REVIEWER WHITELIST -->
       <div style="margin-top:2.5rem;">
         <div class="toolbar">
@@ -534,6 +571,7 @@ async function loadData() {
     renderAuditTable(allAudits);
     loadWhitelist();
     loadComps();
+    loadCompCodes();
 
     document.getElementById('loadingScreen').style.display = 'none';
     document.getElementById('dashContent').style.display = 'block';
@@ -1185,6 +1223,65 @@ async function revokeComp(id) {
   const { error } = await sb.rpc('admin_revoke_comp', { p_grant_id: id });
   if (error) { alert(error.message); return; }
   await loadData();
+}
+
+// ── COMP CODES ───────────────────────────────────────────────────
+let allCodes = [];
+async function loadCompCodes() {
+  const tbody = document.getElementById('codeTableBody');
+  const { data, error } = await sb.from('comp_codes').select('*').order('created_at', { ascending: false });
+  if (error) { tbody.innerHTML = `<tr class="empty-row"><td colspan="6">Comp codes could not be loaded. (${escHtml(error.message)})</td></tr>`; return; }
+  allCodes = data || [];
+  if (!allCodes.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No comp codes yet.</td></tr>'; return; }
+  tbody.innerHTML = allCodes.map(c => {
+    const user = c.redeemed_by ? allUsers.find(u => u.id === c.redeemed_by) : null;
+    const status = c.revoked_at ? '<span class="badge badge-locked">Cancelled</span>'
+      : c.redeemed_by ? `<span class="badge badge-passed">Used</span><div class="user-email">${escHtml(user?.full_name || 'Account')}${user ? ' · #' + user.user_number : ''} · ${new Date(c.redeemed_at).toLocaleDateString()}</div>`
+      : '<span class="badge badge-none">Unused</span>';
+    const actions = (!c.redeemed_by && !c.revoked_at)
+      ? `<button class="action-btn btn-view" onclick="copyCompCode('${c.code}', this)">Copy</button> <button class="action-btn btn-reset" onclick="cancelCompCode('${c.id}')">Cancel</button>`
+      : '';
+    return `<tr>
+      <td><strong style="font-family:monospace;font-size:0.95rem;letter-spacing:0.05em">${escHtml(c.code)}</strong></td>
+      <td><strong>${COMP_ACR[c.cert_number]}</strong></td>
+      <td>${status}</td>
+      <td style="font-size:0.82rem;color:var(--text-muted);white-space:nowrap">${new Date(c.created_at).toLocaleDateString()}</td>
+      <td style="font-size:0.82rem;color:var(--text-muted)">${escHtml(c.note || '')}</td>
+      <td style="white-space:nowrap">${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function createCompCode() {
+  const cert = parseInt(document.getElementById('codeCert').value);
+  const note = document.getElementById('codeNote').value.trim();
+  if (![1, 2, 3].includes(cert)) { alert('Only CGIPD, CGIIC or CGIMM can be comped.'); return; }
+  const btn = document.getElementById('codeBtn');
+  btn.disabled = true;
+  const { data, error } = await sb.rpc('admin_create_comp_code', { p_cert_number: cert, p_note: note || null });
+  btn.disabled = false;
+  if (error) { alert('Could not create the code: ' + error.message); return; }
+  const out = document.getElementById('codeResult');
+  out.innerHTML = `✓ New ${COMP_ACR[cert]} code: <strong style="font-family:monospace;font-size:1.05rem;letter-spacing:0.06em">${escHtml(data)}</strong>
+    <button class="action-btn btn-view" style="margin-left:0.5rem" onclick="copyCompCode('${escHtml(data)}', this)">Copy</button>
+    <div style="font-size:0.82rem;color:var(--text-muted)">Give this to the person. They enter it under "Have a comp code?" on their dashboard. It works once.</div>`;
+  out.style.display = 'block';
+  document.getElementById('codeNote').value = '';
+  await loadCompCodes();
+}
+
+function copyCompCode(code, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => prompt('Copy this code:', code));
+  else prompt('Copy this code:', code);
+}
+
+async function cancelCompCode(id) {
+  const c = allCodes.find(x => x.id === id);
+  if (!c || !confirm(`Cancel code ${c.code}? It will stop working and can't be used.`)) return;
+  const { error } = await sb.rpc('admin_revoke_comp_code', { p_code_id: id });
+  if (error) { alert(error.message); return; }
+  await loadCompCodes();
 }
 
 // ── WHITELIST ────────────────────────────────────────────────────
